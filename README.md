@@ -5,7 +5,7 @@ IntentLens reads a web page, labels its topic, reader intent, sentiment, brand
 suitability and quality, and shows how those labels change which ad wins an
 auction, how they become a curated deal, and what lift a holdout test measures.
 
-**Live demo:** _add your Vercel URL here after Phase 0_
+**Live demo:** https://intent-lens-hazel.vercel.app/
 
 ## What's in this repo before the build
 | File | For | Purpose |

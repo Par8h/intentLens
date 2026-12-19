@@ -13,6 +13,9 @@
       },
       "baseBidCpm": 2.8,
       "dailyBudget": 500,
+      "dealIds": [
+        "IL-F9EDE820"
+      ],
       "targeting": {
         "categoriesInclude": [
           "travel.hotels",

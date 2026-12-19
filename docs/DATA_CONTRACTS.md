@@ -1,6 +1,7 @@
 # IntentLens: data contracts
 
-Source of truth in code: `src/core/contracts.ts` (zod). This file must match it.
+Source of truth in code: `src/core/contracts.ts` (shared objects) and
+`src/core/configSchemas.ts` (config files), both zod. This file must match them.
 Bump `schemaVersion` when a field is added, removed or renamed, then run
 `npm run fixtures`.
 
@@ -60,6 +61,11 @@ Ordering used by filters: `low_risk < medium_risk < high_risk < blocked`;
 }
 ```
 
+## AnalyzeResponse (data of /api/analyze)
+```ts
+{ signal: ContextSignal; cache: "hit" | "miss"; latencyMs: number }
+```
+
 ## Campaign (config/campaigns.json)
 ```ts
 {
@@ -80,6 +86,8 @@ Ordering used by filters: `low_risk < medium_risk < high_risk < blocked`;
   };
 }
 ```
+`dealIds` must name seed deals from `config/deals.json`; the build fails with the
+correct id if one is stale (deal ids are hashes of their rules).
 
 ## Auction config (config/auction.json)
 ```ts
@@ -87,6 +95,12 @@ Ordering used by filters: `low_risk < medium_risk < high_risk < blocked`;
   currency: "USD";
   floors: { default: number; byTier1: Record<string, number>; intentMultiplier: Record<IntentStage, number> };
   relevanceWeights: { category: number; intent: number; keywords: number; sentiment: number }; // sum 1
+  relevance: {                     // sub-scores in 0..1
+    categoryWhenAny: number;       // campaign has no categoriesInclude
+    intentWhenAny: number;         // campaign has no intentStages
+    keywordsWhenNone: number;      // campaign has no keywordsInclude
+    sentimentScore: Record<Sentiment, number>;
+  };
   bidFormula: { minMultiplier: number; maxMultiplier: number }; // bid = base * clamp(min + relevance, min, max) * intentModifier
   intentModifiers: Record<IntentStage, number>;
   negativeSentimentModifier: number;
@@ -94,15 +108,37 @@ Ordering used by filters: `low_risk < medium_risk < high_risk < blocked`;
   dealPriority: boolean;
   tmaxMs: number;
   simulatedTimingsMs: { cacheLookup: number; auction: number };
+  bidRequest: { banner: { w: number; h: number }; devicetype: number; gdpr: 0 | 1;
+                qualityBuckets: { high: number; medium: number } };  // min quality score per bucket
 }
 ```
+Relevance sub-scores: category = confidence of the best page category matching
+`categoriesInclude`; intent = 1 when the page's stage is targeted; keywords = share
+of `keywordsInclude` found (whole words, plural allowed) in the title, keywords and
+entity names; sentiment = `sentimentScore[page sentiment]`.
+Contextual floor = `floors.byTier1[top category tier1] ?? floors.default` x
+`floors.intentMultiplier[stage]`, sent as `imp.bidfloor`. An open bid below it is
+ineligible. A bid through a deal is judged against that deal's floor instead and,
+with `dealPriority`, deal bids win over open bids.
+
 Control mode rule: only campaigns with an empty `categoriesInclude` (run of network)
 or whose `domainsInclude` lists the page domain may bid, at
-`baseBidCpm * control.bidMultiplier`, against `control.floor`.
+`baseBidCpm * control.bidMultiplier`, against `control.floor`. Only geo is checked:
+with no page context, suitability, exclusions and sensitivity cannot be.
+
+## Deals config (config/deals.json)
+```ts
+{
+  geoShare: Record<string, number>;   // ISO-3 -> share of page traffic; sum <= 1
+  seedDeals: { name: string; rules: DealRules }[];
+}
+```
 
 Other config files (`app.json`, `taxonomy.json`, `experiment.json`) are validated
-by schemas in `src/lib/config.ts`; their shape is defined by the committed JSON.
-Keys starting with `_` (such as `_note`) are documentation and must be allowed.
+by schemas in `src/core/configSchemas.ts`; their shape is defined by the committed
+JSON. `experiment.json` includes `controlCvrMultiplier` (control ignores intent).
+Keys starting with `_` (such as `_note`) are documentation and must be allowed;
+any other unknown key fails the build.
 
 ## BidRequest (OpenRTB 2.6 subset, built by core/bidRequest.ts)
 ```ts
@@ -110,15 +146,20 @@ Keys starting with `_` (such as `_note`) are documentation and must be allowed.
   id: string; tmax: number;
   imp: { id: string; banner: { w: number; h: number }; bidfloor: number; bidfloorcur: "USD";
          pmp?: { private_auction: 0 | 1; deals: { id: string; bidfloor: number; at: 1 }[] } }[];
-  site: { domain: string; page: string; cattax: number; cat: string[]; pagecat: string[];
-          content: { title: string; keywords: string; language: string;
-                     data: { name: "intentlens"; segment: { id: string; value?: string }[] }[] } };
+  site: { domain: string; page: string;            // page = normalised URL
+          cattax?: number;                         // omitted until categories map to IAB codes
+          cat?: string[]; pagecat?: string[];      // tier1s / category ids; contextual only
+          content?: { title: string; keywords: string; language: string;  // contextual only
+                      data: { name: "intentlens"; segment: { id: string; value?: string }[] }[] } };
   device: { devicetype: number; geo: { country: string } };
   regs: { gdpr: 0 | 1 };
 }
 ```
-Segments emitted: `intent:<stage>`, `suitability:<tier>`, `sentiment:<value>`,
-`quality:<bucket>` (high/medium/low). No user object: the MVP never models identity.
+Segments emitted: `intent:<stage>` (value = confidence), `suitability:<tier>`,
+`sentiment:<value>`, `quality:<bucket>` (high/medium/low, thresholds in
+`auction.json`). Control mode sends only `site.domain` and `site.page`, no `pmp`.
+`id` is `req-` + a hash of normalised URL, mode and geo. No user object: the MVP
+never models identity.
 
 ## AuctionResult
 ```ts
@@ -140,12 +181,12 @@ Segments emitted: `intent:<stage>`, `suitability:<tier>`, `sentiment:<value>`,
 ## Deal
 ```ts
 {
-  id: string;                       // "IL-" + 8-char hash of normalised rules
+  id: string;                       // "IL-" + 8 uppercase hex chars (FNV-1a of canonical rules)
   name: string;
   rules: { categories: string[]; intentStages: IntentStage[]; maxSuitability: SuitabilityTier; geo: string[] };
-  floorCpm: number;
+  floorCpm: number;                 // max included tier1 floor x max included intent multiplier
   matchingPages: { sampleId: string; title: string; reason: string }[];
-  estimatedDailyImpressions: number; // simulated
+  estimatedDailyImpressions: number; // simulated: sum of matching pages' impressions x geo share
   pmpSnippet: object;               // what a DSP sees in imp.pmp
 }
 ```
@@ -156,12 +197,13 @@ Segments emitted: `intent:<stage>`, `suitability:<tier>`, `sentiment:<value>`,
   seed: number; impressions: number; simulated: true;
   arms: Record<"treatment" | "control", {
     impressions: number; filled: number; clicks: number; conversions: number;
-    ctr: { value: number; ci95: [number, number] };
-    cvr: { value: number; ci95: [number, number] };
-    ecpm: number; fillRate: number; coverage: number;
+    ctr: { value: number; ci95: [number, number] };   // clicks / filled, Wilson 95% CI
+    cvr: { value: number; ci95: [number, number] };   // conversions / clicks, Wilson 95% CI
+    ecpm: number;        // publisher revenue per 1000 impressions (unfilled count as 0)
+    fillRate: number; coverage: number;  // coverage = share with a page-level signal
   }>;
-  lift: { ctr: number; cvr: number; ecpm: number };   // relative, e.g. 0.18 = +18%
-  verdict: string;                                    // plain language
+  lift: { ctr: number | null; cvr: number | null; ecpm: number | null }; // relative, 0.18 = +18%; null if control is 0
+  verdict: string;                                    // plain language, significance from a two-proportion z-test
 }
 ```
 

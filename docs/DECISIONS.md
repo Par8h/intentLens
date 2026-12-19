@@ -3,6 +3,26 @@
 Add new decisions at the top. Never delete one; mark it superseded.
 Format: ID, date, decision, why, alternatives considered.
 
+## D-011 (2026-12-19) Phase 1 core choices
+- Config schemas live in `src/core/configSchemas.ts`, not `src/lib`, because core
+  functions take config as typed arguments and core must not import app plumbing.
+  `lib/config.ts` still does the loading.
+- Phrase matching allows a plain plural (`stay` matches `stays`, `box` matches
+  `boxes`) on top of the word boundaries from D-010. Without it, campaign keywords
+  missed obvious matches.
+- Experiment verdict: significance comes from a pooled two-proportion z-test at 95%.
+  "Wilson CIs do not overlap" is much stricter and called a z = 2.2 CTR lift noise
+  at the demo's default size. Wilson CIs are still shown per arm.
+- Experiment lift is `null` (not 0) when control's value is 0, since relative lift is
+  undefined there. The verdict says so in words.
+- Control-arm conversion uses `experiment.controlCvrMultiplier` (1.0): control ads
+  ignore intent. Treatment uses `cvrLiftPerIntent` for the page's stage.
+- A bid that reaches a deal but not its floor drops to the open auction. An open bid
+  under `imp.bidfloor` is marked ineligible with the reason, so the UI can show it.
+- The seed deal "Travel intent, low risk (India)" is `IL-F9EDE820`, used by
+  Coastline Stays. On the Goa page, contextual mode clears at $4.60 through the
+  deal; control clears at $0.98 (FizzUp, run of network).
+
 ## D-010 (2026-12-19) Spec clarifications from the kickoff review
 The kickoff review found gaps and contradictions in the specs. These defaults were
 approved; later phases implement them.

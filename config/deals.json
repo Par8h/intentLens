@@ -1,0 +1,21 @@
+{
+  "_note": "Deal tunables. geoShare = share of a page's simulated impressions from each country (used for reach). seedDeals are packaged deals that campaigns can reference in dealIds; a deal id is IL- plus a hash of its rules, so editing rules changes the id (the build tells you the new one).",
+  "geoShare": {
+    "IND": 0.7,
+    "USA": 0.1,
+    "GBR": 0.05,
+    "ARE": 0.03,
+    "SGP": 0.02
+  },
+  "seedDeals": [
+    {
+      "name": "Travel intent, low risk (India)",
+      "rules": {
+        "categories": ["travel"],
+        "intentStages": ["research", "comparison", "purchase_ready"],
+        "maxSuitability": "low_risk",
+        "geo": ["IND"]
+      }
+    }
+  ]
+}

@@ -12,6 +12,8 @@ export default defineConfig({
       provider: "v8",
       include: ["src/core/**/*.ts"],
       reporter: ["text", "text-summary"],
+      // PLAN.md Phase 1: src/core coverage must stay above 85%.
+      thresholds: { lines: 85, statements: 85, functions: 85, branches: 85 },
     },
   },
 });

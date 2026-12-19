@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { IntentStageSchema, SuitabilityTierSchema } from "@/core/contracts";
+import { DealRulesSchema, IntentStageSchema, SentimentSchema, SuitabilityTierSchema } from "./contracts";
 
 /**
  * An object schema for committed JSON config. Keys starting with "_" are
@@ -123,6 +123,12 @@ export const AuctionConfigSchema = configObject({
     (w) => Math.abs(w.category + w.intent + w.keywords + w.sentiment - 1) < 1e-6,
     "relevanceWeights must sum to 1",
   ),
+  relevance: configObject({
+    categoryWhenAny: unit,
+    intentWhenAny: unit,
+    keywordsWhenNone: unit,
+    sentimentScore: z.record(SentimentSchema, unit),
+  }),
   bidFormula: configObject({ minMultiplier: z.number().positive(), maxMultiplier: z.number().positive() })
     .refine((b) => b.minMultiplier <= b.maxMultiplier, "minMultiplier must not exceed maxMultiplier"),
   intentModifiers: byIntent,
@@ -131,6 +137,13 @@ export const AuctionConfigSchema = configObject({
   dealPriority: z.boolean(),
   tmaxMs: positiveInt,
   simulatedTimingsMs: configObject({ cacheLookup: z.number().min(0), auction: z.number().min(0) }),
+  bidRequest: configObject({
+    banner: configObject({ w: positiveInt, h: positiveInt }),
+    devicetype: z.number().int().min(1),
+    gdpr: z.union([z.literal(0), z.literal(1)]),
+    qualityBuckets: configObject({ high: z.number().min(0).max(100), medium: z.number().min(0).max(100) })
+      .refine((q) => q.medium <= q.high, "qualityBuckets.medium must not exceed high"),
+  }),
 });
 export type AuctionConfig = z.infer<typeof AuctionConfigSchema>;
 
@@ -144,5 +157,14 @@ export const ExperimentConfigSchema = configObject({
   cvrLiftPerIntent: byIntent,
   controlAssumedRelevance: unit,
   noise: unit,
+  controlCvrMultiplier: z.number().positive(),
 });
 export type ExperimentConfig = z.infer<typeof ExperimentConfigSchema>;
+
+export const DealsConfigSchema = configObject({
+  geoShare: z
+    .record(iso3, unit)
+    .refine((g) => Object.values(g).reduce((a, b) => a + b, 0) <= 1 + 1e-9, "geoShare values must sum to at most 1"),
+  seedDeals: z.array(configObject({ name: z.string().min(1), rules: DealRulesSchema })),
+});
+export type DealsConfig = z.infer<typeof DealsConfigSchema>;

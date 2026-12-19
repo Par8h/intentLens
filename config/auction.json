@@ -27,6 +27,17 @@
     "keywords": 0.2,
     "sentiment": 0.1
   },
+  "relevance": {
+    "_note": "Sub-scores in 0..1, combined with relevanceWeights. *WhenAny/*WhenNone apply when the campaign leaves that dimension open, so open targeting scores below an exact match.",
+    "categoryWhenAny": 0.5,
+    "intentWhenAny": 0.5,
+    "keywordsWhenNone": 0.5,
+    "sentimentScore": {
+      "positive": 1.0,
+      "neutral": 0.6,
+      "negative": 0.2
+    }
+  },
   "bidFormula": {
     "minMultiplier": 0.5,
     "maxMultiplier": 1.5
@@ -49,5 +60,18 @@
   "simulatedTimingsMs": {
     "cacheLookup": 3,
     "auction": 12
+  },
+  "bidRequest": {
+    "_note": "Fixed parts of the simulated OpenRTB request. devicetype 2 = personal computer. qualityBuckets are minimum quality scores for the quality:high / quality:medium segments.",
+    "banner": {
+      "w": 300,
+      "h": 250
+    },
+    "devicetype": 2,
+    "gdpr": 0,
+    "qualityBuckets": {
+      "high": 70,
+      "medium": 40
+    }
   }
 }

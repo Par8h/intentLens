@@ -36,7 +36,8 @@ reads a ContextSignal that already exists.
 │   ├── app.json               # feature flags, limits, timeouts
 │   ├── taxonomy.json          # categories, keywords, intent cues, sensitive list
 │   ├── campaigns.json         # seed campaigns
-│   ├── auction.json           # floors, relevance weights, bid modifiers
+│   ├── auction.json           # floors, relevance weights, bid modifiers, bid request
+│   ├── deals.json             # geo shares and seed deals
 │   └── experiment.json        # base CTR/CVR, lift model, default N and seed
 ├── data/
 │   ├── sample-pages/*.json    # original sample articles (inputs)
@@ -59,13 +60,15 @@ reads a ContextSignal that already exists.
 | Module | Responsibility | Depends on |
 | --- | --- | --- |
 | `core/contracts.ts` | zod schemas + TS types for every shared object | zod |
+| `core/configSchemas.ts` | zod schemas for config files (unknown keys rejected, `_` keys allowed) | zod, contracts |
+| `core/text.ts` | whole-word phrase matching, rounding, FNV-1a hash | none |
 | `core/url.ts` | normalise URLs (strip tracking params, lowercase host, drop fragments, trailing slash) | none |
 | `core/taxonomy.ts` | lookups over taxonomy config; sensitive-category checks | contracts |
 | `core/targeting.ts` | hard filters + relevance score per campaign, with human-readable reasons | contracts, taxonomy |
 | `core/auction.ts` | first-price auction with floors, deal priority, contextual vs control mode | targeting |
-| `core/bidRequest.ts` | build an OpenRTB 2.6-style request from page + ContextSignal | contracts |
-| `core/deals.ts` | rules -> deal (deterministic ID), matching pages, reach estimate | targeting |
-| `core/experiment.ts` | seeded A/B simulation, metrics, 95% CIs, verdict | auction, lib/random |
+| `core/bidRequest.ts` | build an OpenRTB 2.6-style request from page + ContextSignal; computes the floor | contracts, taxonomy |
+| `core/deals.ts` | rules -> deal (deterministic ID), matching pages, reach estimate, seed-deal offers | taxonomy, text |
+| `core/experiment.ts` | seeded A/B simulation, metrics, 95% CIs, z-test verdict | auction, bidRequest, deals, lib/random |
 | `pipeline/fetchPage.ts` | safe fetch: http(s) only, block private IPs, 6 s timeout, 2 MB cap | lib/http |
 | `pipeline/extract.ts` | Readability-style main-text extraction, title, language | @mozilla/readability, linkedom |
 | `pipeline/classify/*` | Classifier interface; fixture, heuristic, llm implementations; tier router | core, providers |
@@ -73,8 +76,7 @@ reads a ContextSignal that already exists.
 | `pipeline/cache.ts` | in-memory LRU keyed by normalised URL, TTL by page type | core/url |
 | `pipeline/analyzePage.ts` | orchestrates cache -> fetch -> extract -> classify -> cache | all of pipeline |
 | `pipeline/rateLimit.ts` | token bucket per IP for /api/analyze live calls | none |
-| `lib/config.ts` | load and validate `config/*.json` once, plus cross-file checks | zod, lib/configSchemas |
-| `lib/configSchemas.ts` | zod schemas for config files (unknown keys rejected, `_` keys allowed) | zod, core/contracts |
+| `lib/config.ts` | load and validate `config/*.json` once, plus cross-file checks | zod, core/configSchemas, core/deals |
 | `lib/http.ts` | `{ ok, data }` / `{ ok: false, error }` envelope helpers with output validation | zod |
 | `lib/env.ts` | parse env vars; everything optional | zod |
 | `lib/random.ts` | seeded PRNG (mulberry32) | none |
@@ -95,7 +97,9 @@ reads a ContextSignal that already exists.
 1. `/api/auction` receives `{ sampleId | url, mode, geo }`.
 2. Get the ContextSignal from cache/fixtures only. If missing, use a domain-level
    fallback signal (mirrors "first impression never waits").
-3. `bidRequest.build()` -> `auction.run(request, signal, campaigns, auctionConfig, mode)`.
+3. `dealOffersFor()` -> `buildBidRequest()` (floor and deals go in `imp`) ->
+   `runAuction({ request, signal, campaigns, auction, mode })`, which reads the floor
+   from the request as a real exchange would.
 4. Return the bid request, every candidate with reasons, winner, clearing price,
    and a simulated timing breakdown (lookup ms, auction ms).
 
@@ -113,7 +117,8 @@ Tier 2 would run only for high-traffic or ambiguous pages.
 | I want to... | Touch | Do not touch |
 | --- | --- | --- |
 | Add or edit a campaign | `config/campaigns.json` | code |
-| Change floors, bid modifiers, relevance weights | `config/auction.json` | `core/auction.ts` |
+| Add or edit a seed deal | `config/deals.json`, then the campaign's `dealIds` (the build prints the new id) | code |
+| Change floors, bid modifiers, relevance weights or sub-scores | `config/auction.json` | `core/auction.ts` |
 | Add a category, keyword list or intent cue | `config/taxonomy.json`, then `npm run fixtures` | classifiers |
 | Add a sample page | `data/sample-pages/`, then `npm run fixtures` | code |
 | Change the LLM prompt or output fields | `pipeline/classify/llm.ts` + `core/contracts.ts` + `docs/DATA_CONTRACTS.md` | callers |

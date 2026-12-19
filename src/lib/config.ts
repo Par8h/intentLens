@@ -2,20 +2,24 @@ import { z } from "zod";
 import appJson from "../../config/app.json";
 import auctionJson from "../../config/auction.json";
 import campaignsJson from "../../config/campaigns.json";
+import dealsJson from "../../config/deals.json";
 import experimentJson from "../../config/experiment.json";
 import taxonomyJson from "../../config/taxonomy.json";
 import {
   AppConfigSchema,
   AuctionConfigSchema,
   CampaignsConfigSchema,
+  DealsConfigSchema,
   ExperimentConfigSchema,
   TaxonomyConfigSchema,
   type AppConfig,
   type AuctionConfig,
   type Campaign,
+  type DealsConfig,
   type ExperimentConfig,
   type TaxonomyConfig,
-} from "./configSchemas";
+} from "@/core/configSchemas";
+import { dealId } from "@/core/deals";
 
 export type Config = {
   app: AppConfig;
@@ -23,6 +27,7 @@ export type Config = {
   campaigns: Campaign[];
   auction: AuctionConfig;
   experiment: ExperimentConfig;
+  deals: DealsConfig;
 };
 
 export type RawConfig = Record<keyof Config, unknown>;
@@ -65,6 +70,22 @@ function crossCheck(c: Config): string[] {
     }
   }
 
+  // Deal ids are hashes of their rules, so a stale id would silently never match.
+  const seedIds = new Map(c.deals.seedDeals.map((d) => [dealId(d.rules), d.name]));
+  for (const deal of c.deals.seedDeals) {
+    for (const ref of deal.rules.categories) {
+      if (!known(ref)) problems.push(`deals: "${deal.name}" references unknown category "${ref}"`);
+    }
+  }
+  for (const camp of c.campaigns) {
+    for (const id of camp.dealIds ?? []) {
+      if (!seedIds.has(id)) {
+        const ids = [...seedIds].map(([sid, name]) => `${sid} (${name})`).join(", ");
+        problems.push(`campaigns: "${camp.id}" lists unknown deal "${id}". Seed deal ids: ${ids || "none"}`);
+      }
+    }
+  }
+
   for (const tier1 of Object.keys(c.auction.floors.byTier1)) {
     if (!tier1s.has(tier1)) problems.push(`auction: floor for unknown tier1 "${tier1}"`);
   }
@@ -78,6 +99,7 @@ export function parseConfig(raw: RawConfig): Config {
     campaigns: parseFile("campaigns", CampaignsConfigSchema, raw.campaigns).campaigns,
     auction: parseFile("auction", AuctionConfigSchema, raw.auction),
     experiment: parseFile("experiment", ExperimentConfigSchema, raw.experiment),
+    deals: parseFile("deals", DealsConfigSchema, raw.deals),
   };
   const problems = crossCheck(config);
   if (problems.length > 0) {
@@ -92,6 +114,7 @@ export const rawConfig: RawConfig = {
   campaigns: campaignsJson,
   auction: auctionJson,
   experiment: experimentJson,
+  deals: dealsJson,
 };
 
 // Parsed once at module load: any route or page that imports this fails the

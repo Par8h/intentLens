@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "verify": "npm run lint && npm run typecheck && npm run test && npm run build",
     "fixtures": "tsx scripts/generate-fixtures.ts"
   },

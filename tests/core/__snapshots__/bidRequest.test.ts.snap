@@ -1,0 +1,74 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`buildBidRequest > matches the snapshot for the Goa page in contextual mode 1`] = `
+{
+  "device": {
+    "devicetype": 2,
+    "geo": {
+      "country": "IND",
+    },
+  },
+  "id": "req-c14ebfb2",
+  "imp": [
+    {
+      "banner": {
+        "h": 250,
+        "w": 300,
+      },
+      "bidfloor": 1.38,
+      "bidfloorcur": "USD",
+      "id": "1",
+      "pmp": {
+        "deals": [
+          {
+            "at": 1,
+            "bidfloor": 1.56,
+            "id": "IL-F9EDE820",
+          },
+        ],
+        "private_auction": 0,
+      },
+    },
+  ],
+  "regs": {
+    "gdpr": 0,
+  },
+  "site": {
+    "cat": [
+      "travel",
+    ],
+    "content": {
+      "data": [
+        {
+          "name": "intentlens",
+          "segment": [
+            {
+              "id": "intent:comparison",
+              "value": "0.80",
+            },
+            {
+              "id": "suitability:low_risk",
+            },
+            {
+              "id": "sentiment:positive",
+            },
+            {
+              "id": "quality:high",
+            },
+          ],
+        },
+      ],
+      "keywords": "goa,beach,stay,homestay,villa,december",
+      "language": "en",
+      "title": "12 Goa beach stays for December, compared on price and quiet",
+    },
+    "domain": "example-travelnotes.com",
+    "page": "https://example-travelnotes.com/goa/beach-stays-december-compared",
+    "pagecat": [
+      "travel.hotels",
+      "travel.destinations",
+    ],
+  },
+  "tmax": 200,
+}
+`;

@@ -18,18 +18,18 @@ Rules for Claude Code:
 - [x] Layout with top nav (Overview, Analyze, Auction, Deals, Experiment, How it works), placeholder pages, footer "Prototype for the Media.net APM case study"
 - [x] `.gitignore` covers `.env*.local`, `.next`, `node_modules`; `.env.example` kept
 - [x] Check: `npm run verify` passes; `npm run build` passes with no env vars
-- [ ] Check: user has pushed to GitHub and the Vercel deployment shows the skeleton (ask the user to confirm the URL; see docs/DEPLOY.md)
+- [x] Check: user has pushed to GitHub and the Vercel deployment shows the skeleton (ask the user to confirm the URL; see docs/DEPLOY.md)
 
 ## Phase 1: core domain (pure logic + tests)
-- [ ] `core/contracts.ts`: every schema in docs/DATA_CONTRACTS.md
-- [ ] `core/url.ts`: normalise (strip utm_*, gclid, fbclid, fragments; lowercase host; remove trailing slash) + tests
-- [ ] `core/taxonomy.ts` over `config/taxonomy.json` + tests
-- [ ] `core/targeting.ts`: hard filters with reasons; relevance = weighted category/intent/keyword/sentiment match + tests (include an exclusion case for each filter)
-- [ ] `core/auction.ts`: floors by tier1 x intent multiplier; deal priority; first price; control mode (domain/site-list targeting, no context) + tests
-- [ ] `core/bidRequest.ts` + snapshot test
-- [ ] `core/deals.ts`: deterministic ID, matching pages, reach + tests
-- [ ] `core/experiment.ts` + `lib/random.ts`: same seed gives identical output (test); CI math tested on a known case
-- [ ] Check: `npm test` shows all core tests passing; coverage of `src/core` above 85%
+- [x] `core/contracts.ts`: every schema in docs/DATA_CONTRACTS.md
+- [x] `core/url.ts`: normalise (strip utm_*, gclid, fbclid, fragments; lowercase host; remove trailing slash) + tests
+- [x] `core/taxonomy.ts` over `config/taxonomy.json` + tests
+- [x] `core/targeting.ts`: hard filters with reasons; relevance = weighted category/intent/keyword/sentiment match + tests (include an exclusion case for each filter)
+- [x] `core/auction.ts`: floors by tier1 x intent multiplier; deal priority; first price; control mode (domain/site-list targeting, no context) + tests
+- [x] `core/bidRequest.ts` + snapshot test
+- [x] `core/deals.ts`: deterministic ID, matching pages, reach + tests
+- [x] `core/experiment.ts` + `lib/random.ts`: same seed gives identical output (test); CI math tested on a known case
+- [x] Check: `npm test` shows all core tests passing; coverage of `src/core` above 85%
 
 ## Phase 2: pipeline without AI
 - [ ] Load `data/sample-pages/*.json` (validated)

@@ -1,5 +1,5 @@
 {
-  "_note": "Assumptions for the simulated holdout test. Change these, not the code.",
+  "_note": "Assumptions for the simulated holdout test. Change these, not the code. Treatment CVR uses cvrLiftPerIntent for the page's intent; control ignores intent and uses controlCvrMultiplier. noise = per-impression multiplicative jitter of +/- noise.",
   "defaultImpressions": 20000,
   "defaultSeed": 42,
   "treatmentShare": 0.5,
@@ -14,5 +14,6 @@
     "purchase_ready": 1.8
   },
   "controlAssumedRelevance": 0.15,
-  "noise": 0.15
+  "noise": 0.15,
+  "controlCvrMultiplier": 1.0
 }

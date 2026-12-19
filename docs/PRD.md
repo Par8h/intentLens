@@ -37,8 +37,8 @@ proven with holdout tests.
    suitability, geo). Shows matching sample pages, estimated daily reach
    (simulated), a deterministic deal ID, and the `pmp` snippet a DSP would see.
 5. **Experiment** (`/experiment`): seeded simulation of N impressions split into
-   treatment (contextual) and control. Shows CTR, CVR, eCPM, fill rate, coverage
-   with 95% confidence intervals, lift and a plain-language verdict. Seed and N
+   treatment (contextual) and control. Shows CTR and CVR with 95% confidence
+   intervals, eCPM, fill rate, coverage, lift and a plain-language verdict. Seed and N
    are adjustable. Clearly labelled as simulated.
 6. **How it works** (`/how-it-works`): architecture diagram, the real-time vs
    offline split, latency budget, tiered model cost logic, rollout plan, risks.
@@ -48,7 +48,7 @@ proven with holdout tests.
   stage and suitability tier with a one-line reason for each.
 - As a trader, I switch the auction to control mode and see a different, less
   relevant winner, with the reasons shown.
-- As a trader, I build a "travel, researching or purchase-ready, low risk" deal
+- As a trader, I build a "travel, research to purchase-ready intent, low risk" deal
   and get a deal ID plus the pages it would cover.
 - As a yield manager, I see eCPM and fill for treatment vs control with intervals.
 - As a panel member with no API key configured, every screen still works using
