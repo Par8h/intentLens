@@ -90,7 +90,7 @@ function Terms({ signal }: { signal: ContextSignal }) {
           {signal.entities.map((e) => (
             <li key={`${e.type}:${e.name}`}>
               <Badge title={e.type}>
-                {e.name} <span className="text-slate-400">{e.type}</span>
+                {e.name} <span className="text-slate-500">{e.type}</span>
               </Badge>
             </li>
           ))}

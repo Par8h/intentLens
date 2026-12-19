@@ -62,11 +62,11 @@ Rules for Claude Code:
 - [x] Check: demo steps 4 and 5 work; same seed gives same numbers after reload
 
 ## Phase 6: Overview, How it works, polish
-- [ ] Overview: thesis, guided 4-step demo with links, assumptions list
-- [ ] How it works: architecture diagram (SVG or HTML boxes), offline vs real-time split, latency budget table, tiered cost explanation, rollout plan (shadow -> holdout A/B -> vertical expansion), risks and mitigations
-- [ ] Consistent spacing/typography; responsive down to 375 px wide; accessible labels; favicon and page titles
-- [ ] Demo-mode banner shown when no LLM is configured ("Live AI labels off: using built-in classifier and pre-computed samples")
-- [ ] Check: Lighthouse accessibility score 90+ on Overview and Analyzer (run locally if possible, else manual review)
+- [x] Overview: thesis, guided 4-step demo with links, assumptions list
+- [x] How it works: architecture diagram (SVG or HTML boxes), offline vs real-time split, latency budget table, tiered cost explanation, rollout plan (shadow -> holdout A/B -> vertical expansion), risks and mitigations
+- [x] Consistent spacing/typography; responsive down to 375 px wide; accessible labels; favicon and page titles
+- [x] Demo-mode banner shown when no LLM is configured ("Live AI labels off: using built-in classifier and pre-computed samples")
+- [x] Check: Lighthouse accessibility score 90+ on Overview and Analyzer (run locally if possible, else manual review)
 
 ## Phase 7: hardening and handover
 - [ ] Error boundaries on every page; API errors shown as friendly messages

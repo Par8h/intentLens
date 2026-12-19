@@ -10,7 +10,7 @@ export function WinnerCard({ data }: { data: AuctionResponse }) {
   return (
     <section aria-label={`${modeLabel[result.mode]} winner`} className="rounded-lg border border-slate-200 bg-white p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500">{modeLabel[result.mode]}</h3>
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">{modeLabel[result.mode]}</h2>
         {result.winner?.viaDeal && <Badge tone="accent">Won through deal {result.winner.viaDeal}</Badge>}
       </div>
       {winnerAd && result.winner ? (

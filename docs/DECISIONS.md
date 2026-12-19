@@ -3,6 +3,32 @@
 Add new decisions at the top. Never delete one; mark it superseded.
 Format: ID, date, decision, why, alternatives considered.
 
+## D-018 (2026-12-20) Phase 6 Overview, How it works, polish
+- The demo-mode banner is a client component that asks `/api/health` at runtime.
+  Pages are prerendered (D-008), so reading env during render would freeze the
+  build's answer. It shows only when `llm` is `"off"`; if the health check fails,
+  no banner is shown and each screen explains its own errors.
+- The Overview quotes demo figures (clearing prices, winners, deal ID, reach, CTR
+  lift) computed at build time by the same pipeline functions the screens use,
+  over fixtures and config, and step 1's intent and suitability labels come from
+  the Goa and airline fixtures. Editing config or regenerating fixtures cannot
+  leave those figures stale, and a test checks every demo link names a real screen and sample.
+- How it works reads every number it shows from config (tmax, simulated step
+  times, fetch and LLM timeouts, TTLs by section, confidence threshold, rate
+  limit). Tier costs are described qualitatively rather than with invented
+  prices: labelling cost scales with distinct URLs, not impressions. D-004's
+  "~100 ms" is the typical exchange limit; the demo's bid request uses
+  `auction.tmaxMs` (200 ms), and the latency table's Total row says both.
+- The architecture diagram is HTML boxes in two lanes that stack below `md`, not
+  a wide SVG, so text stays readable at 375 px.
+- One `PageHeader` component for every screen. Headings no longer skip levels
+  (auction winner and timing headings are `h2`). Muted text uses `slate-500` or
+  darker for contrast. A skip-to-content link was added.
+- The scaffold favicon was replaced by `src/app/icon.svg` (a lens in the accent
+  colour). `PlaceholderPage` and the nav `summary` field were removed as unused.
+- Lighthouse 12 accessibility, production build, no env: 100 on all six pages,
+  including the Analyzer and Auction with a sample loaded.
+
 ## D-017 (2026-12-19) Phase 5 Deals and Experiment screens
 - `POST /api/deals` takes `DealRequestSchema` (`rules` + optional `name`) and
   returns `DealResponseSchema`: the `Deal`, every left-out sample page with the

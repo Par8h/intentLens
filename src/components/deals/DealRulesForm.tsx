@@ -67,7 +67,7 @@ export function DealRulesForm({ groups, geos, rules, name, onRules, onName, onRe
                 </label>
                 <div className="mt-1 space-y-1 pl-6">
                   {g.categories.map((c) => (
-                    <label key={c.id} className={`flex items-center gap-2 text-sm ${whole ? "text-slate-400" : "text-slate-700"}`}>
+                    <label key={c.id} className={`flex items-center gap-2 text-sm ${whole ? "text-slate-500" : "text-slate-700"}`}>
                       <input
                         type="checkbox"
                         className={boxClass}

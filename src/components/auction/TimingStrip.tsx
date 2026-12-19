@@ -13,7 +13,7 @@ export function TimingStrip({ data }: { data: AuctionResponse }) {
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-4">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500">Time budget (tmax {tmax} ms)</h3>
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">Time budget (tmax {tmax} ms)</h2>
         <SimulatedTag />
       </div>
       <div className="flex h-4 w-full overflow-hidden rounded bg-slate-100" aria-hidden>

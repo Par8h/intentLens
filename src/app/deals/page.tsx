@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { DealBuilder } from "@/components/deals/DealBuilder";
 import type { CategoryGroup } from "@/components/deals/types";
 import { config } from "@/lib/config";
@@ -21,14 +22,13 @@ export default function Page() {
   const geos = Object.entries(config.deals.geoShare).map(([code, share]) => ({ code, share }));
   return (
     <section className="space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-semibold text-slate-900">Deal builder</h1>
-        <p className="max-w-3xl text-slate-600">
+      <PageHeader title="Deal builder">
+        <p>
           Package pages into a private-marketplace deal by what they are about, how close readers are to buying, and how
           safe they are for brands. The deal ID, floor and matching pages update as you change the rules; reach is simulated
           from the sample pages.
         </p>
-      </header>
+      </PageHeader>
       <DealBuilder
         groups={categoryGroups()}
         geos={geos}

@@ -145,7 +145,7 @@ Tier 2 would run only for high-traffic or ambiguous pages.
 | Change experiment assumptions | `config/experiment.json` | `core/experiment.ts` |
 | Add a page/screen | `src/app/<route>/page.tsx`, components, nav in `src/components/Nav.tsx` | core |
 | Change the domain fallback signal | `config/auction.json` `domainFallback` | `core/domainFallback.ts` |
-| Change look and feel | `src/components/`, `@theme` tokens in `src/app/globals.css` (Tailwind v4) | logic |
+| Change look and feel | `src/components/` (`ui/PageHeader.tsx` for page titles), `@theme` tokens in `src/app/globals.css` (Tailwind v4) | logic |
 | Change limits/timeouts/feature flags | `config/app.json` | code |
 
 ## 7. Extension points kept open on purpose

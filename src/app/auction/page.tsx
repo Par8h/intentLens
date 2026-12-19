@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Suspense } from "react";
 import { AuctionSimulator } from "@/components/auction/AuctionSimulator";
 import { config } from "@/lib/config";
@@ -16,14 +17,13 @@ export default function Page() {
   const geos = [...new Set([config.app.defaultGeo, ...Object.keys(config.deals.geoShare)])];
   return (
     <section className="space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-semibold text-slate-900">Auction simulator</h1>
-        <p className="max-w-3xl text-slate-600">
+      <PageHeader title="Auction simulator">
+        <p>
           One ad slot, ten fictional campaigns. In contextual mode the bid request carries the page&apos;s pre-computed
           signal, so brands bid on intent and suitability. In control mode it carries only the domain, as most
           non-contextual buying does today.
         </p>
-      </header>
+      </PageHeader>
       <Suspense>
         <AuctionSimulator samples={samples} geos={geos} defaultGeo={config.app.defaultGeo} defaultSampleId={defaultSampleId} />
       </Suspense>
