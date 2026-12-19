@@ -1,0 +1,15 @@
+{
+  "id": "index-funds-beginners",
+  "url": "https://example-moneywise.in/investing/index-funds-beginners-guide",
+  "title": "Index funds explained: a beginner's guide to your first SIP",
+  "publisher": "MoneyWise (fictional)",
+  "section": "finance",
+  "language": "en",
+  "body": "If you have just started earning and want to invest without picking individual stocks, an index fund is the simplest place to begin. This guide explains what an index fund is, how a SIP works, and the three things to check before you start.\n\nWhat is an index fund? It is a mutual fund that copies a market index such as the Nifty 50. Instead of a manager choosing stocks, the fund holds the same companies in the same proportions as the index. Because there is little active decision-making, costs are low, and your returns closely follow the market.\n\nHow does a SIP work? A systematic investment plan moves a fixed amount from your bank account into the fund every month, for example Rs 2,000 on the fifth. Over time you buy more units when prices are low and fewer when they are high, which smooths out market swings.\n\nThree things to check. First, the expense ratio: for a Nifty 50 index fund, look for one well under half a percent a year, because fees compound just like returns. Second, the tracking error: a lower number means the fund follows its index more faithfully. Third, the fund house's size and history, which affects how smoothly it handles large inflows and outflows.\n\nShould you invest everything at once? For most beginners, no. Start a monthly SIP you can sustain for at least five years, keep an emergency fund in a savings account, and increase the SIP when your salary rises. Markets will fall at some point; the habit matters more than timing.\n\nThis article is general education, not personal financial advice. Speak to a registered adviser about your own situation.",
+  "simulatedDailyImpressions": 28000,
+  "expected": {
+    "category": "finance.investing",
+    "intent": "research",
+    "suitability": "low_risk"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "diabetes-meal-ideas",
+  "url": "https://example-wellnessjournal.com/living-well/type-2-diabetes-meal-ideas",
+  "title": "Living with type 2 diabetes: simple everyday meal ideas",
+  "publisher": "Wellness Journal (fictional)",
+  "section": "health",
+  "language": "en",
+  "body": "A type 2 diabetes diagnosis often comes with a long list of foods to avoid, which can make everyday cooking feel like a test. Dietitians we spoke to suggest a gentler starting point: build meals that keep blood sugar steady and still taste like home.\n\nStart with the plate. Fill half with vegetables such as beans, gourds, spinach or cabbage, a quarter with protein like dal, paneer, eggs, fish or chicken, and a quarter with whole grains or millets. Swapping white rice for a mix of rice and foxtail millet is an easy first step that many families barely notice.\n\nBreakfast ideas include a vegetable besan chilla with mint chutney, or overnight oats with nuts and a few berries. For lunch, try a millet khichdi with plenty of vegetables and a bowl of curd. Dinner can be lighter: grilled fish or tofu with sauteed greens and one roti.\n\nSnacks are where many people struggle. Roasted chana, a handful of peanuts or cucumber with hung-curd dip are filling and do not spike blood sugar the way biscuits do. Drinking water instead of sweetened tea through the day also helps.\n\nEvery person's needs are different, especially if you take medication or insulin, so work with your doctor or a registered dietitian before making big changes. Keep a simple log of meals and readings for two weeks; patterns usually become clear quickly, and small changes add up.",
+  "simulatedDailyImpressions": 19000,
+  "expected": {
+    "category": "health.conditions",
+    "intent": "research",
+    "suitability": "low_risk"
+  }
+}

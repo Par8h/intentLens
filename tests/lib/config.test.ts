@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { config, parseConfig, rawConfig, type RawConfig } from "@/lib/config";
+
+// Deep copy so each test can break one file without affecting the others.
+function cloneRaw(): RawConfig {
+  return structuredClone(rawConfig) as RawConfig;
+}
+
+type Json = Record<string, unknown>;
+
+describe("committed config", () => {
+  it("loads and validates every config file", () => {
+    expect(config.campaigns).toHaveLength(10);
+    expect(config.taxonomy.categories.length).toBeGreaterThan(0);
+    expect(config.app.defaultGeo).toBe("IND");
+    expect(config.experiment.defaultImpressions).toBe(20000);
+  });
+
+  it("allows documentation keys starting with an underscore", () => {
+    const raw = cloneRaw();
+    (raw.app as Json)._anotherNote = "fine";
+    expect(() => parseConfig(raw)).not.toThrow();
+  });
+});
+
+describe("invalid config fails loudly", () => {
+  it("rejects an unknown key (likely a typo)", () => {
+    const raw = cloneRaw();
+    (raw.app as Json).llmEnabeld = true;
+    expect(() => parseConfig(raw)).toThrow(/app\.json[\s\S]*llmEnabeld/);
+  });
+
+  it("rejects a suitability tier that does not exist", () => {
+    const raw = cloneRaw();
+    const campaigns = (raw.campaigns as { campaigns: Json[] }).campaigns;
+    (campaigns[0].targeting as Json).maxSuitability = "very_safe";
+    expect(() => parseConfig(raw)).toThrow(/campaigns\.json/);
+  });
+
+  it("rejects relevance weights that do not sum to 1", () => {
+    const raw = cloneRaw();
+    ((raw.auction as Json).relevanceWeights as Json).category = 0.9;
+    expect(() => parseConfig(raw)).toThrow(/sum to 1/);
+  });
+
+  it("rejects a campaign that targets a category missing from the taxonomy", () => {
+    const raw = cloneRaw();
+    const campaigns = (raw.campaigns as { campaigns: Json[] }).campaigns;
+    (campaigns[0].targeting as Json).categoriesInclude = ["travel.cruises"];
+    expect(() => parseConfig(raw)).toThrow(/unknown category "travel\.cruises"/);
+  });
+
+  it("rejects duplicate campaign ids", () => {
+    const raw = cloneRaw();
+    const campaigns = (raw.campaigns as { campaigns: Json[] }).campaigns;
+    campaigns.push(structuredClone(campaigns[0]));
+    expect(() => parseConfig(raw)).toThrow(/duplicate id/);
+  });
+});

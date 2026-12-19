@@ -1,0 +1,148 @@
+import { z } from "zod";
+import { IntentStageSchema, SuitabilityTierSchema } from "@/core/contracts";
+
+/**
+ * An object schema for committed JSON config. Keys starting with "_" are
+ * documentation and pass through; any other unknown key is rejected, so a typo
+ * such as "baseBidCPM" fails the build instead of being silently ignored.
+ */
+export function configObject<T extends z.ZodRawShape>(shape: T) {
+  return z
+    .object(shape)
+    .catchall(z.unknown())
+    .superRefine((value, ctx) => {
+      for (const key of Object.keys(value)) {
+        if (!(key in shape) && !key.startsWith("_")) {
+          ctx.addIssue({ code: "custom", message: `Unknown key "${key}"`, path: [key] });
+        }
+      }
+    });
+}
+
+const positiveInt = z.number().int().positive();
+const unit = z.number().min(0).max(1);
+const iso3 = z.string().regex(/^[A-Z]{3}$/, "Use an ISO-3 country code such as IND");
+
+export const AppConfigSchema = configObject({
+  llmEnabled: z.boolean(),
+  allowLiveFetch: z.boolean(),
+  defaultGeo: iso3,
+  fetch: configObject({
+    timeoutMs: positiveInt,
+    maxBytes: positiveInt,
+    maxRedirects: z.number().int().min(0),
+    userAgent: z.string().min(1),
+  }),
+  llm: configObject({ timeoutMs: positiveInt, maxInputChars: positiveInt }),
+  rateLimit: configObject({ windowSeconds: positiveInt, maxLiveAnalyses: positiveInt }),
+  cache: configObject({
+    maxEntries: positiveInt,
+    ttlSecondsBySection: z
+      .record(z.string(), positiveInt)
+      .refine((r) => "default" in r, "ttlSecondsBySection needs a \"default\" entry"),
+  }),
+  lowConfidenceThreshold: unit,
+});
+export type AppConfig = z.infer<typeof AppConfigSchema>;
+
+const CategorySchema = configObject({
+  id: z.string().regex(/^[a-z]+\.[a-z]+$/, "Category ids look like tier1.name"),
+  name: z.string().min(1),
+  tier1: z.string().min(1),
+  tier1Name: z.string().min(1),
+  keywords: z.array(z.string().min(1)).min(1),
+  iabCode: z.string().nullable(),
+});
+
+const cueStages = IntentStageSchema.exclude(["none"]);
+
+export const TaxonomyConfigSchema = configObject({
+  categories: z.array(CategorySchema).min(1),
+  sensitiveCategories: z.array(z.string()),
+  intentCues: z.record(cueStages, z.array(z.string().min(1)).min(1)),
+  sentimentLexicon: configObject({
+    positive: z.array(z.string().min(1)),
+    negative: z.array(z.string().min(1)),
+  }),
+  riskTerms: z.array(
+    configObject({
+      term: z.string().min(1),
+      tier: SuitabilityTierSchema,
+      exemptWhenTier1: z.array(z.string()),
+    }),
+  ),
+  qualityRules: configObject({
+    minWordsForFull: positiveInt,
+    headingBonus: z.number().min(0),
+    listBonus: z.number().min(0),
+    shortPenalty: z.number().min(0),
+  }),
+});
+export type TaxonomyConfig = z.infer<typeof TaxonomyConfigSchema>;
+
+export const CampaignSchema = configObject({
+  id: z.string().regex(/^[a-z0-9-]+$/, "Campaign ids are kebab-case"),
+  advertiser: z.string().min(1),
+  name: z.string().min(1),
+  vertical: z.string().min(1),
+  creative: configObject({ headline: z.string(), body: z.string(), cta: z.string() }),
+  baseBidCpm: z.number().positive(),
+  dailyBudget: z.number().positive(),
+  dealIds: z.array(z.string()).optional(),
+  targeting: configObject({
+    categoriesInclude: z.array(z.string()),
+    categoriesExclude: z.array(z.string()),
+    intentStages: z.array(IntentStageSchema),
+    maxSuitability: SuitabilityTierSchema,
+    keywordsInclude: z.array(z.string()),
+    geo: z.array(iso3),
+    avoidSensitive: z.boolean(),
+    domainsInclude: z.array(z.string()).optional(),
+  }),
+});
+export type Campaign = z.infer<typeof CampaignSchema>;
+
+export const CampaignsConfigSchema = configObject({ campaigns: z.array(CampaignSchema).min(1) });
+export type CampaignsConfig = z.infer<typeof CampaignsConfigSchema>;
+
+const byIntent = z.record(IntentStageSchema, z.number().positive());
+
+export const AuctionConfigSchema = configObject({
+  currency: z.literal("USD"),
+  floors: configObject({
+    default: z.number().positive(),
+    byTier1: z.record(z.string(), z.number().positive()),
+    intentMultiplier: byIntent,
+  }),
+  relevanceWeights: configObject({
+    category: unit,
+    intent: unit,
+    keywords: unit,
+    sentiment: unit,
+  }).refine(
+    (w) => Math.abs(w.category + w.intent + w.keywords + w.sentiment - 1) < 1e-6,
+    "relevanceWeights must sum to 1",
+  ),
+  bidFormula: configObject({ minMultiplier: z.number().positive(), maxMultiplier: z.number().positive() })
+    .refine((b) => b.minMultiplier <= b.maxMultiplier, "minMultiplier must not exceed maxMultiplier"),
+  intentModifiers: byIntent,
+  negativeSentimentModifier: z.number().positive(),
+  control: configObject({ bidMultiplier: z.number().positive(), floor: z.number().positive() }),
+  dealPriority: z.boolean(),
+  tmaxMs: positiveInt,
+  simulatedTimingsMs: configObject({ cacheLookup: z.number().min(0), auction: z.number().min(0) }),
+});
+export type AuctionConfig = z.infer<typeof AuctionConfigSchema>;
+
+export const ExperimentConfigSchema = configObject({
+  defaultImpressions: positiveInt,
+  defaultSeed: z.number().int(),
+  treatmentShare: z.number().gt(0).lt(1),
+  baseCtr: unit,
+  ctrLiftPerRelevance: z.number().min(0),
+  baseCvrPerClick: unit,
+  cvrLiftPerIntent: byIntent,
+  controlAssumedRelevance: unit,
+  noise: unit,
+});
+export type ExperimentConfig = z.infer<typeof ExperimentConfigSchema>;

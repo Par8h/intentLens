@@ -1,0 +1,133 @@
+# IntentLens: architecture
+
+## 1. Shape in one picture
+
+```
+                 +-------------------- src/app (Next.js) --------------------+
+ Browser  --->   |  pages: / /analyze /auction /deals /experiment /how-it-works |
+                 |  api:   /api/analyze /api/auction /api/deals /api/experiment |
+                 +---------------------------|-------------------------------+
+                                             v
+                 +----------------- src/pipeline (I/O) ----------------------+
+                 | analyzePage: cache -> fetch+extract -> classify -> cache   |
+                 | classify: fixture | heuristic | llm (provider adapter)     |
+                 | fetchPage (SSRF guard)  cache (LRU)  rateLimit             |
+                 +---------------------------|-------------------------------+
+                                             v
+                 +----------------- src/core (pure logic) -------------------+
+                 | contracts  url  taxonomy  targeting  auction  bidRequest   |
+                 | deals  experiment                                          |
+                 +-----------------------------------------------------------+
+                         ^ reads validated config from src/lib/config.ts
+                         | (config/*.json)   seed data: data/
+```
+
+The split mirrors the real system: `pipeline` is the **offline** world (fetch,
+classify, cache) and `core/auction` is the **real-time** world, which only ever
+reads a ContextSignal that already exists.
+
+## 2. Folder structure
+
+```
+.
+├── CLAUDE.md  PLAN.md  INSTRUCTIONS.md  CHANGELOG.md  README.md
+├── .claude/skills/            # slash commands for future changes
+├── config/                    # all tunables (validated by zod)
+│   ├── app.json               # feature flags, limits, timeouts
+│   ├── taxonomy.json          # categories, keywords, intent cues, sensitive list
+│   ├── campaigns.json         # seed campaigns
+│   ├── auction.json           # floors, relevance weights, bid modifiers
+│   └── experiment.json        # base CTR/CVR, lift model, default N and seed
+├── data/
+│   ├── sample-pages/*.json    # original sample articles (inputs)
+│   └── fixtures/*.json        # pre-computed ContextSignals (generated, committed)
+├── docs/                      # PRD, ARCHITECTURE, DATA_CONTRACTS, DEPLOY, DECISIONS
+├── scripts/generate-fixtures.ts
+├── src/
+│   ├── app/                   # routes and pages only; thin
+│   ├── components/            # UI building blocks
+│   ├── core/                  # pure domain logic
+│   ├── pipeline/              # I/O: fetch, extract, classify, cache
+│   │   ├── classify/{types,index,heuristic,llm,fixture}.ts
+│   │   └── providers/{types,gemini,anthropic,mock}.ts
+│   └── lib/                   # config loader, env, random, http helpers
+└── tests/{core,pipeline}/
+```
+
+## 3. Modules and responsibilities
+
+| Module | Responsibility | Depends on |
+| --- | --- | --- |
+| `core/contracts.ts` | zod schemas + TS types for every shared object | zod |
+| `core/url.ts` | normalise URLs (strip tracking params, lowercase host, drop fragments, trailing slash) | none |
+| `core/taxonomy.ts` | lookups over taxonomy config; sensitive-category checks | contracts |
+| `core/targeting.ts` | hard filters + relevance score per campaign, with human-readable reasons | contracts, taxonomy |
+| `core/auction.ts` | first-price auction with floors, deal priority, contextual vs control mode | targeting |
+| `core/bidRequest.ts` | build an OpenRTB 2.6-style request from page + ContextSignal | contracts |
+| `core/deals.ts` | rules -> deal (deterministic ID), matching pages, reach estimate | targeting |
+| `core/experiment.ts` | seeded A/B simulation, metrics, 95% CIs, verdict | auction, lib/random |
+| `pipeline/fetchPage.ts` | safe fetch: http(s) only, block private IPs, 6 s timeout, 2 MB cap | lib/http |
+| `pipeline/extract.ts` | Readability-style main-text extraction, title, language | @mozilla/readability, linkedom |
+| `pipeline/classify/*` | Classifier interface; fixture, heuristic, llm implementations; tier router | core, providers |
+| `pipeline/providers/*` | LlmProvider interface; Gemini (REST), Anthropic (REST), mock | lib/env |
+| `pipeline/cache.ts` | in-memory LRU keyed by normalised URL, TTL by page type | core/url |
+| `pipeline/analyzePage.ts` | orchestrates cache -> fetch -> extract -> classify -> cache | all of pipeline |
+| `pipeline/rateLimit.ts` | token bucket per IP for /api/analyze live calls | none |
+| `lib/config.ts` | load and validate `config/*.json` once, plus cross-file checks | zod, lib/configSchemas |
+| `lib/configSchemas.ts` | zod schemas for config files (unknown keys rejected, `_` keys allowed) | zod, core/contracts |
+| `lib/http.ts` | `{ ok, data }` / `{ ok: false, error }` envelope helpers with output validation | zod |
+| `lib/env.ts` | parse env vars; everything optional | zod |
+| `lib/random.ts` | seeded PRNG (mulberry32) | none |
+
+## 4. Request flows
+
+**Analyze (offline world, run on demand in the MVP)**
+1. `/api/analyze` receives `{ sampleId }` or `{ url }` or `{ text, title }`.
+2. Normalise URL -> cache lookup -> fixture lookup. Hit: return with `cache: "hit"`.
+3. Miss: rate-limit check -> `fetchPage` -> `extract`.
+4. Classifier router: heuristic always runs (fast baseline). If an LLM provider is
+   configured and `app.json.llmEnabled` is true, call it with an 8 s timeout and
+   merge its fields over the heuristic result. Any failure -> heuristic result
+   with `source: "heuristic"` and a `fallbackReason`.
+5. Validate with `ContextSignalSchema`, store in cache with TTL, return.
+
+**Auction (real-time world)**
+1. `/api/auction` receives `{ sampleId | url, mode, geo }`.
+2. Get the ContextSignal from cache/fixtures only. If missing, use a domain-level
+   fallback signal (mirrors "first impression never waits").
+3. `bidRequest.build()` -> `auction.run(request, signal, campaigns, auctionConfig, mode)`.
+4. Return the bid request, every candidate with reasons, winner, clearing price,
+   and a simulated timing breakdown (lookup ms, auction ms).
+
+**Deals** and **Experiment** run entirely in `core` over fixtures and config.
+
+## 5. Tiered classification (the cost story)
+- Tier 0: fixture / cache (free, instant)
+- Tier 1: heuristic keyword + cue scoring from `taxonomy.json` (free, ~5 ms)
+- Tier 2: LLM structured output (free tier quota, ~1-5 s)
+The UI always shows which tier answered. `How it works` explains how at scale
+Tier 2 would run only for high-traffic or ambiguous pages.
+
+## 6. Change map: where to make each kind of change
+
+| I want to... | Touch | Do not touch |
+| --- | --- | --- |
+| Add or edit a campaign | `config/campaigns.json` | code |
+| Change floors, bid modifiers, relevance weights | `config/auction.json` | `core/auction.ts` |
+| Add a category, keyword list or intent cue | `config/taxonomy.json`, then `npm run fixtures` | classifiers |
+| Add a sample page | `data/sample-pages/`, then `npm run fixtures` | code |
+| Change the LLM prompt or output fields | `pipeline/classify/llm.ts` + `core/contracts.ts` + `docs/DATA_CONTRACTS.md` | callers |
+| Add an LLM provider | new file in `pipeline/providers/`, register in `providers/index.ts` | classifiers, routes |
+| Add a new signal (e.g. "urgency") | contracts -> heuristic -> llm prompt -> targeting weight in `auction.json` -> UI card | auction flow |
+| Change auction rules | `core/auction.ts` + tests | pipeline, UI |
+| Change experiment assumptions | `config/experiment.json` | `core/experiment.ts` |
+| Add a page/screen | `src/app/<route>/page.tsx`, components, nav in `src/components/Nav.tsx` | core |
+| Change look and feel | `src/components/`, `@theme` tokens in `src/app/globals.css` (Tailwind v4) | logic |
+| Change limits/timeouts/feature flags | `config/app.json` | code |
+
+## 7. Extension points kept open on purpose
+- `Classifier` interface: add an embedding classifier later without changing routes.
+- `LlmProvider` interface: swap Gemini for Anthropic, OpenAI or a local model.
+- `cache.ts` has a `CacheStore` interface; an Upstash Redis store can replace the
+  in-memory store without touching callers (serverless instances do not share memory).
+- `contracts.ts` versioned with `schemaVersion` so fixtures can be regenerated safely.

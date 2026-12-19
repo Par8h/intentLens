@@ -1,0 +1,99 @@
+import { z } from "zod";
+import appJson from "../../config/app.json";
+import auctionJson from "../../config/auction.json";
+import campaignsJson from "../../config/campaigns.json";
+import experimentJson from "../../config/experiment.json";
+import taxonomyJson from "../../config/taxonomy.json";
+import {
+  AppConfigSchema,
+  AuctionConfigSchema,
+  CampaignsConfigSchema,
+  ExperimentConfigSchema,
+  TaxonomyConfigSchema,
+  type AppConfig,
+  type AuctionConfig,
+  type Campaign,
+  type ExperimentConfig,
+  type TaxonomyConfig,
+} from "./configSchemas";
+
+export type Config = {
+  app: AppConfig;
+  taxonomy: TaxonomyConfig;
+  campaigns: Campaign[];
+  auction: AuctionConfig;
+  experiment: ExperimentConfig;
+};
+
+export type RawConfig = Record<keyof Config, unknown>;
+
+function parseFile<T>(file: string, schema: z.ZodType<T>, raw: unknown): T {
+  const result = schema.safeParse(raw);
+  if (!result.success) {
+    throw new Error(`Invalid config/${file}.json:\n${z.prettifyError(result.error)}`);
+  }
+  return result.data;
+}
+
+// Checks that span files: every id a campaign or floor table mentions must exist
+// in the taxonomy, otherwise targeting would silently never match.
+function crossCheck(c: Config): string[] {
+  const problems: string[] = [];
+  const ids = new Set(c.taxonomy.categories.map((cat) => cat.id));
+  const tier1s = new Set(c.taxonomy.categories.map((cat) => cat.tier1));
+  const known = (ref: string) => ids.has(ref) || tier1s.has(ref);
+
+  const seen = new Set<string>();
+  for (const cat of c.taxonomy.categories) {
+    if (seen.has(cat.id)) problems.push(`taxonomy: duplicate category id "${cat.id}"`);
+    seen.add(cat.id);
+    if (!cat.id.startsWith(`${cat.tier1}.`)) {
+      problems.push(`taxonomy: category "${cat.id}" does not start with its tier1 "${cat.tier1}"`);
+    }
+  }
+  for (const s of c.taxonomy.sensitiveCategories) {
+    if (!known(s)) problems.push(`taxonomy: sensitive category "${s}" is not a category`);
+  }
+
+  const campaignIds = new Set<string>();
+  for (const camp of c.campaigns) {
+    if (campaignIds.has(camp.id)) problems.push(`campaigns: duplicate id "${camp.id}"`);
+    campaignIds.add(camp.id);
+    const { categoriesInclude, categoriesExclude } = camp.targeting;
+    for (const ref of [...categoriesInclude, ...categoriesExclude]) {
+      if (!known(ref)) problems.push(`campaigns: "${camp.id}" references unknown category "${ref}"`);
+    }
+  }
+
+  for (const tier1 of Object.keys(c.auction.floors.byTier1)) {
+    if (!tier1s.has(tier1)) problems.push(`auction: floor for unknown tier1 "${tier1}"`);
+  }
+  return problems;
+}
+
+export function parseConfig(raw: RawConfig): Config {
+  const config: Config = {
+    app: parseFile("app", AppConfigSchema, raw.app),
+    taxonomy: parseFile("taxonomy", TaxonomyConfigSchema, raw.taxonomy),
+    campaigns: parseFile("campaigns", CampaignsConfigSchema, raw.campaigns).campaigns,
+    auction: parseFile("auction", AuctionConfigSchema, raw.auction),
+    experiment: parseFile("experiment", ExperimentConfigSchema, raw.experiment),
+  };
+  const problems = crossCheck(config);
+  if (problems.length > 0) {
+    throw new Error(`Inconsistent config:\n- ${problems.join("\n- ")}`);
+  }
+  return config;
+}
+
+export const rawConfig: RawConfig = {
+  app: appJson,
+  taxonomy: taxonomyJson,
+  campaigns: campaignsJson,
+  auction: auctionJson,
+  experiment: experimentJson,
+};
+
+// Parsed once at module load: any route or page that imports this fails the
+// build when a config file is invalid, which is the point.
+export const config: Config = parseConfig(rawConfig);

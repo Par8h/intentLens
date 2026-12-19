@@ -1,0 +1,307 @@
+{
+  "_note": "Fictional advertisers only. Validated against the Campaign schema.",
+  "campaigns": [
+    {
+      "id": "coastline-stays",
+      "advertiser": "Coastline Stays",
+      "name": "Goa winter stays",
+      "vertical": "travel",
+      "creative": {
+        "headline": "Beachfront stays from Rs 3,999",
+        "body": "Compare 200+ Goa stays with free cancellation.",
+        "cta": "See stays"
+      },
+      "baseBidCpm": 2.8,
+      "dailyBudget": 500,
+      "targeting": {
+        "categoriesInclude": [
+          "travel.hotels",
+          "travel.destinations"
+        ],
+        "categoriesExclude": [],
+        "intentStages": [
+          "research",
+          "comparison",
+          "purchase_ready"
+        ],
+        "maxSuitability": "low_risk",
+        "keywordsInclude": [
+          "goa",
+          "beach",
+          "stay"
+        ],
+        "geo": [
+          "IND"
+        ],
+        "avoidSensitive": true
+      }
+    },
+    {
+      "id": "skyhop-air",
+      "advertiser": "SkyHop Airlines",
+      "name": "Winter fare sale",
+      "vertical": "travel",
+      "creative": {
+        "headline": "Fly Bengaluru to Goa from Rs 2,499",
+        "body": "Winter fares, limited seats.",
+        "cta": "Book now"
+      },
+      "baseBidCpm": 3.0,
+      "dailyBudget": 600,
+      "targeting": {
+        "categoriesInclude": [
+          "travel.air",
+          "travel.destinations"
+        ],
+        "categoriesExclude": [
+          "news.incidents"
+        ],
+        "intentStages": [
+          "comparison",
+          "purchase_ready"
+        ],
+        "maxSuitability": "low_risk",
+        "keywordsInclude": [
+          "flight",
+          "fare"
+        ],
+        "geo": [
+          "IND"
+        ],
+        "avoidSensitive": true
+      }
+    },
+    {
+      "id": "wanderly-luggage",
+      "advertiser": "Wanderly",
+      "name": "Carry-on that fits everywhere",
+      "vertical": "travel",
+      "creative": {
+        "headline": "The cabin bag that fits every airline",
+        "body": "Light, tough, 5-year warranty.",
+        "cta": "Shop bags"
+      },
+      "baseBidCpm": 1.6,
+      "dailyBudget": 300,
+      "targeting": {
+        "categoriesInclude": [
+          "travel"
+        ],
+        "categoriesExclude": [],
+        "intentStages": [
+          "inspiration",
+          "research",
+          "comparison"
+        ],
+        "maxSuitability": "medium_risk",
+        "keywordsInclude": [],
+        "geo": [],
+        "avoidSensitive": true
+      }
+    },
+    {
+      "id": "northstar-invest",
+      "advertiser": "Northstar Invest",
+      "name": "Start a SIP in 5 minutes",
+      "vertical": "finance",
+      "creative": {
+        "headline": "Index funds, zero commission",
+        "body": "Start investing from Rs 500 a month.",
+        "cta": "Start a SIP"
+      },
+      "baseBidCpm": 3.4,
+      "dailyBudget": 700,
+      "targeting": {
+        "categoriesInclude": [
+          "finance.investing"
+        ],
+        "categoriesExclude": [],
+        "intentStages": [
+          "research",
+          "comparison"
+        ],
+        "maxSuitability": "low_risk",
+        "keywordsInclude": [
+          "index fund",
+          "sip"
+        ],
+        "geo": [
+          "IND"
+        ],
+        "avoidSensitive": true
+      }
+    },
+    {
+      "id": "voltra-ev",
+      "advertiser": "Voltra Motors",
+      "name": "Voltra X7 electric SUV",
+      "vertical": "autos",
+      "creative": {
+        "headline": "500 km range. Book a test drive.",
+        "body": "The family EV with 30-minute fast charging.",
+        "cta": "Book test drive"
+      },
+      "baseBidCpm": 3.2,
+      "dailyBudget": 650,
+      "targeting": {
+        "categoriesInclude": [
+          "autos.ev",
+          "autos.buying"
+        ],
+        "categoriesExclude": [],
+        "intentStages": [
+          "comparison",
+          "purchase_ready"
+        ],
+        "maxSuitability": "low_risk",
+        "keywordsInclude": [
+          "ev",
+          "suv",
+          "range"
+        ],
+        "geo": [
+          "IND"
+        ],
+        "avoidSensitive": true
+      }
+    },
+    {
+      "id": "pulsefit-watch",
+      "advertiser": "PulseFit",
+      "name": "PulseFit 3 smartwatch",
+      "vertical": "technology",
+      "creative": {
+        "headline": "Track every run, sleep and stress",
+        "body": "14-day battery. Now Rs 7,999.",
+        "cta": "Shop PulseFit"
+      },
+      "baseBidCpm": 2.2,
+      "dailyBudget": 400,
+      "targeting": {
+        "categoriesInclude": [
+          "health.fitness",
+          "technology.phones"
+        ],
+        "categoriesExclude": [],
+        "intentStages": [],
+        "maxSuitability": "low_risk",
+        "keywordsInclude": [
+          "running",
+          "fitness",
+          "smartwatch"
+        ],
+        "geo": [],
+        "avoidSensitive": true
+      }
+    },
+    {
+      "id": "crisp-kitchens",
+      "advertiser": "Crisp Kitchens",
+      "name": "Monsoon meal kits",
+      "vertical": "food",
+      "creative": {
+        "headline": "Monsoon comfort food, ready in 20 minutes",
+        "body": "Fresh meal kits delivered across Bengaluru.",
+        "cta": "Order a kit"
+      },
+      "baseBidCpm": 1.8,
+      "dailyBudget": 300,
+      "targeting": {
+        "categoriesInclude": [
+          "food"
+        ],
+        "categoriesExclude": [],
+        "intentStages": [
+          "inspiration",
+          "research",
+          "purchase_ready"
+        ],
+        "maxSuitability": "medium_risk",
+        "keywordsInclude": [
+          "recipe",
+          "pakora"
+        ],
+        "geo": [
+          "IND"
+        ],
+        "avoidSensitive": false
+      }
+    },
+    {
+      "id": "pitchside-tv",
+      "advertiser": "PitchSide",
+      "name": "Live cricket streaming",
+      "vertical": "sports",
+      "creative": {
+        "headline": "Every ball, live, in HD",
+        "body": "Stream all T20 and ODI matches.",
+        "cta": "Start free trial"
+      },
+      "baseBidCpm": 2.0,
+      "dailyBudget": 450,
+      "targeting": {
+        "categoriesInclude": [
+          "sports"
+        ],
+        "categoriesExclude": [],
+        "intentStages": [],
+        "maxSuitability": "medium_risk",
+        "keywordsInclude": [
+          "cricket"
+        ],
+        "geo": [],
+        "avoidSensitive": false
+      }
+    },
+    {
+      "id": "brightwire-news",
+      "advertiser": "BrightWire",
+      "name": "Ad-free news subscription",
+      "vertical": "news",
+      "creative": {
+        "headline": "News without the noise",
+        "body": "Fact-checked daily briefing. First month free.",
+        "cta": "Subscribe"
+      },
+      "baseBidCpm": 1.2,
+      "dailyBudget": 250,
+      "targeting": {
+        "categoriesInclude": [
+          "news"
+        ],
+        "categoriesExclude": [],
+        "intentStages": [],
+        "maxSuitability": "medium_risk",
+        "keywordsInclude": [],
+        "geo": [],
+        "avoidSensitive": false
+      }
+    },
+    {
+      "id": "fizzup-soda",
+      "advertiser": "FizzUp",
+      "name": "Summer refreshment (run of network)",
+      "vertical": "beverages",
+      "creative": {
+        "headline": "Stay cool with FizzUp",
+        "body": "Zero sugar, full fizz.",
+        "cta": "Find a store"
+      },
+      "baseBidCpm": 1.4,
+      "dailyBudget": 800,
+      "targeting": {
+        "categoriesInclude": [],
+        "categoriesExclude": [
+          "news.incidents",
+          "news.politics"
+        ],
+        "intentStages": [],
+        "maxSuitability": "low_risk",
+        "keywordsInclude": [],
+        "geo": [],
+        "avoidSensitive": true,
+        "domainsInclude": []
+      }
+    }
+  ]
+}

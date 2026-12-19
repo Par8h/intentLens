@@ -1,0 +1,107 @@
+# Decision log
+
+Add new decisions at the top. Never delete one; mark it superseded.
+Format: ID, date, decision, why, alternatives considered.
+
+## D-010 (2026-12-19) Spec clarifications from the kickoff review
+The kickoff review found gaps and contradictions in the specs. These defaults were
+approved; later phases implement them.
+- Bid request: `site.cattax` becomes optional and is left out while every `iabCode`
+  is null. `cat`/`pagecat` carry internal ids; the signal itself travels in
+  `content.data` segments. (DATA_CONTRACTS is updated in Phase 1.)
+- Experiment: 95% CIs on CTR and CVR only (Wilson), as the contract says. The PRD
+  wording follows the contract.
+- `/api/analyze` returns `{ signal, cache: "hit" | "miss", latencyMs }` (added to
+  DATA_CONTRACTS in Phase 1).
+- Rate limit: a fixed window (`rateLimit.windowSeconds`/`maxLiveAnalyses`), not a
+  token bucket.
+- The "~10 s" analyze target is typical, not worst case (6 s fetch + 8 s LLM);
+  `/api/analyze` sets `maxDuration` explicitly.
+- Control mode applies only geo and run-of-network/site-list eligibility, because
+  without page context it cannot check suitability, excludes or sensitivity. Its bid
+  request has no `cat`/`content.data` context.
+- A fixed seed deal (Coastline Stays on travel intent) exercises `dealPriority`.
+  Deals made in the builder appear in the `pmp` snippet only.
+- Deal floor = highest tier1 floor among included categories x highest included
+  intent multiplier. Reach = sum of matching pages' `simulatedDailyImpressions` x a
+  geo share from config. The deal ID hash is FNV-1a over canonical rule JSON, in
+  pure TS.
+- Relevance sub-scores, quality buckets, sentiment cut-offs and the domain fallback
+  signal are config values, not code. Low confidence (below
+  `lowConfidenceThreshold`) raises suitability one tier, never to `blocked`.
+- Keyword and cue matching uses word boundaries; padded cues such as `" vs "`
+  match as literal phrases.
+- Pasted text gets `url: "text:<hash>"` and `domain: "(pasted text)"`.
+- Served fixtures keep `source: "fixture"`; `model` records what produced them
+  (`"heuristic"` or the LLM model id).
+- Cache TTL uses the sample's section, otherwise the top tier1, otherwise `default`.
+- `/api/auction` may receive a client-held, validated `signal`, because serverless
+  instances do not share the in-memory cache. The auction still never classifies.
+- Experiment: each impression draws a page weighted by `simulatedDailyImpressions`
+  and runs the real auction in each arm. CTR = baseCtr x (1 + ctrLiftPerRelevance x
+  relevance), with control using `controlAssumedRelevance`. `noise` is a
+  multiplicative jitter per impression.
+- `/api/health` reports `llm: "configured"` only when `llmEnabled` is true and
+  `LLM_PROVIDER` names a provider whose key and model are both set.
+- The deal demo uses intent `research, comparison, purchase_ready`, so the Goa page
+  (comparison) matches.
+
+## D-009 (2026-12-19) Toolchain pins for a clean install on Node 20+
+- ESLint 9, not the scaffold's ESLint 10: plugins under `eslint-config-next` 16.5
+  accept ESLint up to 9 only.
+- vitest 4.1 with vite 7: vitest 5 needs Node 22.12+, which conflicts with
+  `engines.node >=20`.
+- `.npmrc` sets `legacy-peer-deps=true`. npm 10 crashes ("reading 'edgesOut'")
+  while it walks vite/vitest optional peer chains. All needed peers (eslint, vite)
+  are direct dependencies, and `npm ls` reports nothing missing.
+- Tailwind v4: design tokens (accent colour, fonts) live in `@theme` in
+  `src/app/globals.css`; there is no `tailwind.config.ts`. Lint runs `eslint .`
+  (Next 16 removed `next lint`).
+- System font stack, not `next/font/google`, so the build needs no network.
+- `LayoutProps` is not used: it is generated during `next build`, so `npm run
+  typecheck` on a fresh clone would fail. Layout props are typed explicitly.
+Revisit: when `eslint-config-next` supports ESLint 10, or when the project moves
+to Node 22.12+ (vitest 5).
+
+## D-008 (2026-12-19) Cache Components on; no `runtime` export
+Next 16.5's scaffold enables `cacheComponents`. It runs everything on Node.js
+(which page fetching needs) and rejects any `export const runtime`, including
+`"nodejs"`. API routes therefore omit the export; Node is guaranteed by the flag.
+This replaces the advice in DEPLOY.md to keep `runtime = "nodejs"`. Side effect:
+a GET handler that reads no request data is prerendered at build time, so
+handlers that must reflect runtime state (such as `/api/health` reading env) call
+`await connection()` first. Alternative: turn `cacheComponents` off and keep the
+`runtime` export (rejected: it goes against the framework default for no gain).
+
+## D-007 (2026-12-19) Simulated metrics, clearly labelled
+Experiment numbers come from a seeded model in `config/experiment.json`, not real
+traffic. Why: no real traffic exists; honesty matters more than realism. The
+model makes lift depend on relevance so the mechanism is visible.
+
+## D-006 (2026-12-19) SSRF guard on live URL fetch
+Users can paste any URL, so the server must refuse private, loopback, link-local
+and cloud-metadata addresses and re-check after redirects. Why: a public demo
+that fetches arbitrary URLs is otherwise an open proxy into its host network.
+
+## D-005 (2026-12-19) Heuristic baseline always runs; LLM is an enrichment tier
+Why: the demo must work with no key, within free quotas, and survive timeouts.
+Mirrors the production idea of cheap models for the long tail and LLMs for
+high-value pages. Alternative: LLM only (fragile, costly).
+
+## D-004 (2026-12-19) Auction path reads only pre-computed signals
+Why: real auctions allow ~100 ms; classification cannot happen at bid time.
+Unseen URLs get a domain-level fallback signal. Alternative: classify on demand
+in the auction (unrealistic, and it would hide the key design point).
+
+## D-003 (2026-12-19) No database; JSON config and committed fixtures
+Why: zero setup, free hosting, easy edits by a PM. Alternative: Postgres or
+Redis (adds accounts, secrets and failure modes with no demo benefit).
+
+## D-002 (2026-12-19) Vercel Hobby as host
+Why: free, native Next.js, deploy on push, preview URLs per branch. Replit's free
+tier is closed to new accounts and its free published app expires after 30 days.
+
+## D-001 (2026-12-19) Next.js + TypeScript + zod in one repo
+Why: one language for UI and API, schemas shared between client and server, the
+best-supported stack for both Claude Code and Vercel. Alternative: Python
+backend + React frontend (two deploys, two languages).

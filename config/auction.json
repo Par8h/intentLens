@@ -1,0 +1,53 @@
+{
+  "_note": "All auction tunables. bid = baseBidCpm * clamp(minMultiplier + relevance, minMultiplier, maxMultiplier) * intentModifiers[stage] * (negativeSentimentModifier if sentiment is negative).",
+  "currency": "USD",
+  "floors": {
+    "default": 0.8,
+    "byTier1": {
+      "travel": 1.2,
+      "finance": 1.5,
+      "autos": 1.4,
+      "health": 1.0,
+      "sports": 0.9,
+      "technology": 1.1,
+      "food": 0.8,
+      "news": 0.7
+    },
+    "intentMultiplier": {
+      "none": 1.0,
+      "inspiration": 1.0,
+      "research": 1.05,
+      "comparison": 1.15,
+      "purchase_ready": 1.3
+    }
+  },
+  "relevanceWeights": {
+    "category": 0.4,
+    "intent": 0.3,
+    "keywords": 0.2,
+    "sentiment": 0.1
+  },
+  "bidFormula": {
+    "minMultiplier": 0.5,
+    "maxMultiplier": 1.5
+  },
+  "intentModifiers": {
+    "none": 0.9,
+    "inspiration": 1.0,
+    "research": 1.05,
+    "comparison": 1.15,
+    "purchase_ready": 1.3
+  },
+  "negativeSentimentModifier": 0.8,
+  "control": {
+    "bidMultiplier": 0.7,
+    "floor": 0.8,
+    "_note": "Control mode = no page-level context: only run-of-network campaigns (empty categoriesInclude) or campaigns whose domainsInclude lists the page domain may bid."
+  },
+  "dealPriority": true,
+  "tmaxMs": 200,
+  "simulatedTimingsMs": {
+    "cacheLookup": 3,
+    "auction": 12
+  }
+}

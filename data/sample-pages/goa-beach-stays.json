@@ -1,0 +1,15 @@
+{
+  "id": "goa-beach-stays",
+  "url": "https://example-travelnotes.com/goa/beach-stays-december-compared?utm_source=newsletter",
+  "title": "12 Goa beach stays for December, compared on price and quiet",
+  "publisher": "Travel Notes (fictional)",
+  "section": "travel",
+  "language": "en",
+  "body": "December is the busiest month on the Goa coast, so the stay you pick decides whether your trip feels calm or crowded. We shortlisted twelve beachfront stays across North and South Goa and compared them on price per night in peak week, distance to the water, noise after dark and how flexible the booking terms are.\n\nSouth Goa wins on quiet. Stays around Agonda and Palolem were the calmest we tried, with most rooms a two-minute walk from the sand and almost no late-night music. Prices start at about Rs 4,500 a night for a simple cottage and rise to Rs 14,000 for a villa with a private pool. North Goa wins on choice and food. Around Assagao and Morjim you get boutique hotels with excellent kitchens, but expect weekend parties nearby and higher December fares.\n\nOur value pick is a twelve-room homestay near Agonda at Rs 5,200 a night, with breakfast, free cancellation up to seven days before check-in and a hammock outside every room. Our splurge pick is a restored Portuguese villa in Assagao with four rooms, a pool and a cook, best split between two families.\n\nWhich one should you book? If you want sleep and sunsets, compare the Agonda and Palolem options first. If you want cafes and nightlife, shortlist Morjim and Assagao. Whatever you choose, book early: rates on our list rose by 18 to 30 percent between October and late November last year, and the best rooms with free cancellation go first.\n\nHow we compared: we checked published December rates on three dates, stayed one night at eight of the twelve properties, and spoke to owners about refund rules. No property paid to be included.",
+  "simulatedDailyImpressions": 42000,
+  "expected": {
+    "category": "travel.hotels",
+    "intent": "comparison",
+    "suitability": "low_risk"
+  }
+}

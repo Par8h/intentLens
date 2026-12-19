@@ -1,0 +1,497 @@
+{
+  "_note": "Internal category ids. iabCode is null on purpose: map to official IAB Tech Lab Content Taxonomy codes before claiming IAB compliance. cattax in bid requests is only set when iabCode is present.",
+  "categories": [
+    {
+      "id": "travel.hotels",
+      "name": "Hotels and stays",
+      "tier1": "travel",
+      "tier1Name": "Travel",
+      "keywords": [
+        "hotel",
+        "resort",
+        "stay",
+        "homestay",
+        "villa",
+        "check-in",
+        "room",
+        "booking",
+        "beachfront",
+        "boutique"
+      ],
+      "iabCode": null
+    },
+    {
+      "id": "travel.air",
+      "name": "Air travel",
+      "tier1": "travel",
+      "tier1Name": "Travel",
+      "keywords": [
+        "flight",
+        "airline",
+        "airport",
+        "boarding",
+        "cabin",
+        "pilot",
+        "aircraft",
+        "runway",
+        "fare",
+        "layover"
+      ],
+      "iabCode": null
+    },
+    {
+      "id": "travel.destinations",
+      "name": "Destinations",
+      "tier1": "travel",
+      "tier1Name": "Travel",
+      "keywords": [
+        "beach",
+        "trip",
+        "itinerary",
+        "sightseeing",
+        "monsoon getaway",
+        "weekend trip",
+        "destination",
+        "tourist",
+        "visa",
+        "backpacking"
+      ],
+      "iabCode": null
+    },
+    {
+      "id": "finance.investing",
+      "name": "Investing",
+      "tier1": "finance",
+      "tier1Name": "Personal finance",
+      "keywords": [
+        "index fund",
+        "mutual fund",
+        "sip",
+        "portfolio",
+        "returns",
+        "expense ratio",
+        "equity",
+        "nifty",
+        "sensex",
+        "stock"
+      ],
+      "iabCode": null
+    },
+    {
+      "id": "finance.banking",
+      "name": "Banking",
+      "tier1": "finance",
+      "tier1Name": "Personal finance",
+      "keywords": [
+        "savings account",
+        "bank",
+        "interest rate",
+        "fixed deposit",
+        "upi",
+        "loan"
+      ],
+      "iabCode": null
+    },
+    {
+      "id": "finance.credit",
+      "name": "Credit cards",
+      "tier1": "finance",
+      "tier1Name": "Personal finance",
+      "keywords": [
+        "credit card",
+        "reward points",
+        "cashback",
+        "annual fee",
+        "credit score"
+      ],
+      "iabCode": null
+    },
+    {
+      "id": "autos.ev",
+      "name": "Electric vehicles",
+      "tier1": "autos",
+      "tier1Name": "Automotive",
+      "keywords": [
+        "electric",
+        "ev",
+        "battery",
+        "charging",
+        "range",
+        "kwh",
+        "fast charger"
+      ],
+      "iabCode": null
+    },
+    {
+      "id": "autos.buying",
+      "name": "Car buying",
+      "tier1": "autos",
+      "tier1Name": "Automotive",
+      "keywords": [
+        "suv",
+        "sedan",
+        "on-road price",
+        "test drive",
+        "variant",
+        "dealership",
+        "mileage",
+        "ex-showroom"
+      ],
+      "iabCode": null
+    },
+    {
+      "id": "health.fitness",
+      "name": "Fitness",
+      "tier1": "health",
+      "tier1Name": "Health and fitness",
+      "keywords": [
+        "workout",
+        "running",
+        "marathon",
+        "steps",
+        "strength training",
+        "fitness",
+        "yoga",
+        "smartwatch"
+      ],
+      "iabCode": null
+    },
+    {
+      "id": "health.conditions",
+      "name": "Medical conditions",
+      "tier1": "health",
+      "tier1Name": "Health and fitness",
+      "keywords": [
+        "diabetes",
+        "blood sugar",
+        "insulin",
+        "diagnosis",
+        "symptoms",
+        "medication",
+        "doctor",
+        "chronic"
+      ],
+      "iabCode": null
+    },
+    {
+      "id": "sports.cricket",
+      "name": "Cricket",
+      "tier1": "sports",
+      "tier1Name": "Sports",
+      "keywords": [
+        "cricket",
+        "wicket",
+        "innings",
+        "over",
+        "century",
+        "bowler",
+        "batter",
+        "final",
+        "t20",
+        "odi"
+      ],
+      "iabCode": null
+    },
+    {
+      "id": "sports.football",
+      "name": "Football",
+      "tier1": "sports",
+      "tier1Name": "Sports",
+      "keywords": [
+        "football",
+        "goal",
+        "striker",
+        "league",
+        "penalty",
+        "midfielder"
+      ],
+      "iabCode": null
+    },
+    {
+      "id": "technology.phones",
+      "name": "Smartphones",
+      "tier1": "technology",
+      "tier1Name": "Technology",
+      "keywords": [
+        "smartphone",
+        "phone",
+        "camera",
+        "processor",
+        "5g",
+        "display",
+        "battery life",
+        "android",
+        "ios"
+      ],
+      "iabCode": null
+    },
+    {
+      "id": "technology.laptops",
+      "name": "Laptops",
+      "tier1": "technology",
+      "tier1Name": "Technology",
+      "keywords": [
+        "laptop",
+        "notebook",
+        "ultrabook",
+        "keyboard",
+        "ssd",
+        "ram"
+      ],
+      "iabCode": null
+    },
+    {
+      "id": "food.recipes",
+      "name": "Recipes",
+      "tier1": "food",
+      "tier1Name": "Food and drink",
+      "keywords": [
+        "recipe",
+        "ingredients",
+        "cook",
+        "simmer",
+        "tablespoon",
+        "teaspoon",
+        "fry",
+        "dough",
+        "chutney",
+        "pakora"
+      ],
+      "iabCode": null
+    },
+    {
+      "id": "food.restaurants",
+      "name": "Restaurants",
+      "tier1": "food",
+      "tier1Name": "Food and drink",
+      "keywords": [
+        "restaurant",
+        "cafe",
+        "menu",
+        "chef",
+        "dine",
+        "reservation"
+      ],
+      "iabCode": null
+    },
+    {
+      "id": "news.incidents",
+      "name": "Incidents and accidents",
+      "tier1": "news",
+      "tier1Name": "News",
+      "keywords": [
+        "incident",
+        "emergency",
+        "injured",
+        "investigation",
+        "authorities",
+        "evacuated",
+        "passengers",
+        "officials said"
+      ],
+      "iabCode": null
+    },
+    {
+      "id": "news.business",
+      "name": "Business news",
+      "tier1": "news",
+      "tier1Name": "News",
+      "keywords": [
+        "quarterly results",
+        "revenue",
+        "shares",
+        "ceo",
+        "merger",
+        "layoffs"
+      ],
+      "iabCode": null
+    },
+    {
+      "id": "news.politics",
+      "name": "Politics",
+      "tier1": "news",
+      "tier1Name": "News",
+      "keywords": [
+        "election",
+        "minister",
+        "parliament",
+        "party",
+        "campaign rally",
+        "opposition"
+      ],
+      "iabCode": null
+    }
+  ],
+  "sensitiveCategories": [
+    "health.conditions",
+    "news.politics"
+  ],
+  "intentCues": {
+    "purchase_ready": [
+      "book now",
+      "buy now",
+      "best price",
+      "price drop",
+      "discount",
+      "coupon",
+      "deal",
+      "offer ends",
+      "in stock",
+      "order",
+      "checkout",
+      "add to cart",
+      "sale"
+    ],
+    "comparison": [
+      " vs ",
+      "versus",
+      "compared",
+      "comparison",
+      "best ",
+      "top 5",
+      "top 10",
+      "review",
+      "which one",
+      "alternatives",
+      "pros and cons",
+      "shortlist",
+      "ranked"
+    ],
+    "research": [
+      "how to",
+      "guide",
+      "what is",
+      "explained",
+      "tips",
+      "things to know",
+      "beginner",
+      "step by step",
+      "checklist",
+      "should you"
+    ],
+    "inspiration": [
+      "ideas",
+      "inspiration",
+      "dream",
+      "bucket list",
+      "stunning",
+      "must-see",
+      "escape",
+      "cosy",
+      "comfort"
+    ]
+  },
+  "sentimentLexicon": {
+    "positive": [
+      "great",
+      "best",
+      "love",
+      "stunning",
+      "win",
+      "won",
+      "record",
+      "calm",
+      "easy",
+      "affordable",
+      "delicious",
+      "thrilling",
+      "relief",
+      "value",
+      "comfortable",
+      "glowing"
+    ],
+    "negative": [
+      "worst",
+      "fear",
+      "panic",
+      "loss",
+      "lost",
+      "delay",
+      "injured",
+      "damage",
+      "angry",
+      "crisis",
+      "risk",
+      "scary",
+      "shaken",
+      "complaint",
+      "expensive"
+    ]
+  },
+  "riskTerms": [
+    {
+      "term": "killed",
+      "tier": "high_risk",
+      "exemptWhenTier1": []
+    },
+    {
+      "term": "fatal",
+      "tier": "high_risk",
+      "exemptWhenTier1": []
+    },
+    {
+      "term": "terror",
+      "tier": "high_risk",
+      "exemptWhenTier1": []
+    },
+    {
+      "term": "shooting",
+      "tier": "high_risk",
+      "exemptWhenTier1": [
+        "sports"
+      ]
+    },
+    {
+      "term": "explosion",
+      "tier": "high_risk",
+      "exemptWhenTier1": []
+    },
+    {
+      "term": "emergency landing",
+      "tier": "medium_risk",
+      "exemptWhenTier1": []
+    },
+    {
+      "term": "injured",
+      "tier": "medium_risk",
+      "exemptWhenTier1": [
+        "sports"
+      ]
+    },
+    {
+      "term": "crash",
+      "tier": "medium_risk",
+      "exemptWhenTier1": [
+        "finance",
+        "sports",
+        "technology"
+      ]
+    },
+    {
+      "term": "evacuated",
+      "tier": "medium_risk",
+      "exemptWhenTier1": []
+    },
+    {
+      "term": "lawsuit",
+      "tier": "medium_risk",
+      "exemptWhenTier1": []
+    },
+    {
+      "term": "layoffs",
+      "tier": "medium_risk",
+      "exemptWhenTier1": []
+    },
+    {
+      "term": "outbreak",
+      "tier": "medium_risk",
+      "exemptWhenTier1": []
+    }
+  ],
+  "qualityRules": {
+    "minWordsForFull": 200,
+    "headingBonus": 10,
+    "listBonus": 5,
+    "shortPenalty": 30
+  }
+}

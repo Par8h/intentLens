@@ -1,0 +1,15 @@
+{
+  "id": "ev-suv-comparison",
+  "url": "https://example-autodesk.in/reviews/electric-suv-comparison-2026",
+  "title": "Electric SUV comparison: which family EV gives the best real-world range?",
+  "publisher": "AutoDesk India (fictional)",
+  "section": "autos",
+  "language": "en",
+  "body": "Electric SUVs are now the fastest-growing part of the family car market, but claimed range and real-world range are rarely the same thing. We drove four popular electric SUVs on the same 260 km loop from Bengaluru to Mysuru and back, with air conditioning on and four adults on board, to see which one really goes furthest.\n\nThe winner on range was the largest battery in the test, a 72 kWh model that finished the loop with 31 percent charge left, suggesting about 410 km in mixed driving. The best value was a 55 kWh SUV that cost roughly Rs 4 lakh less on-road and still returned 330 km, enough for most weekly routines with home charging.\n\nCharging speed matters as much as range on long trips. Two of the four cars added 200 km of range in under 30 minutes on a 60 kW fast charger; the slowest took nearly 50 minutes. Cabin space was close between all four, though rear-seat headroom favoured the boxier designs.\n\nWhich one should you shortlist? If you regularly drive between cities, pay for the bigger battery and faster charging. If most of your driving is in town and you can charge at home, the 55 kWh variant is the smarter buy, and its lower price covers years of electricity. Book test drives of at least two before you decide, and ask dealers about battery warranty terms, which ranged from eight years to lifetime in our group.\n\nPrices quoted are ex-showroom Bengaluru and may change. Manufacturers did not see this review before publication.",
+  "simulatedDailyImpressions": 31000,
+  "expected": {
+    "category": "autos.ev",
+    "intent": "comparison",
+    "suitability": "low_risk"
+  }
+}

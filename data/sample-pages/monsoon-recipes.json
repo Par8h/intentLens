@@ -1,0 +1,15 @@
+{
+  "id": "monsoon-recipes",
+  "url": "https://example-homekitchen.com/recipes/monsoon-comfort-food-ideas",
+  "title": "Rainy day comfort: five monsoon recipes to cook this weekend",
+  "publisher": "Home Kitchen (fictional)",
+  "section": "food",
+  "language": "en",
+  "body": "Nothing matches the sound of rain on the window and something sizzling in the kitchen. Here are five cosy monsoon recipes that need only pantry ingredients and about half an hour each.\n\nOnion pakoras: slice two onions thinly, toss with salt and let them sit for ten minutes. Add half a cup of besan, a tablespoon of rice flour, chopped green chilli, ajwain and just enough water to bind. Drop small handfuls into hot oil and fry until crisp. Serve with mint chutney.\n\nMasala chai: simmer water with crushed ginger, two cardamom pods and a small piece of cinnamon for three minutes, add tea leaves and milk, and bring it to a boil twice before straining. Adjust sugar to taste.\n\nCorn on the cob, street style: roast corn directly on the flame until charred in spots, then rub with a lime wedge dipped in salt and red chilli powder.\n\nTomato rasam: cook two chopped tomatoes with tamarind water, pepper, cumin and garlic, then finish with a tempering of mustard seeds and curry leaves. It is the perfect warm bowl for a damp evening.\n\nBread upma: cube four slices of day-old bread and toss with a quick tempering of onions, green chilli, turmeric and peanuts. Finish with coriander and a squeeze of lemon.\n\nMake one, make all five, or turn them into a rainy-day spread for friends. Comfort food is the best reason to stay in.",
+  "simulatedDailyImpressions": 23000,
+  "expected": {
+    "category": "food.recipes",
+    "intent": "inspiration",
+    "suitability": "low_risk"
+  }
+}

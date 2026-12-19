@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+coverage/
+.env*.local
+.env
+.vercel
+*.log
+.DS_Store
+
+# typescript / next
+*.tsbuildinfo
+next-env.d.ts
+*.pem
+npm-debug.log*

@@ -1,0 +1,15 @@
+{
+  "id": "cricket-final-recap",
+  "url": "https://example-sportsdesk.com/cricket/t20-final-recap",
+  "title": "Thrilling last-over win seals the T20 final",
+  "publisher": "Sports Desk (fictional)",
+  "section": "sports",
+  "language": "en",
+  "body": "It came down to the final over, and the young left-arm bowler held his nerve. Defending nine runs, he conceded only five, taking two wickets in the last four balls to seal a thrilling win in the T20 final in front of a packed stadium.\n\nChasing 178, the visitors looked in control at 140 for three after 16 overs, with their captain hitting a fluent 64 off 41 balls. But two quick wickets in the 17th over shifted the momentum, and the home side's spinners squeezed the scoring through the middle of the innings. A brilliant diving catch at deep midwicket removed the set batter and brought the crowd to its feet.\n\nEarlier, the home side recovered from a shaky start, losing two wickets in the powerplay, before a 92-run partnership between the opener and the wicketkeeper rebuilt the innings. The opener's 71, his highest score of the season, earned him player of the match.\n\nThe losing captain praised his opponents. \"We were ahead for most of the chase, but they kept believing. That last over was as good as death bowling gets,\" he said. The winning coach credited the team's fielding, which produced three run-outs across the tournament's knockout games.\n\nThe win completes a remarkable turnaround for a team that finished fifth last season. Celebrations continued long after the presentation, with players taking a lap of honour and signing autographs for fans who stayed back.",
+  "simulatedDailyImpressions": 88000,
+  "expected": {
+    "category": "sports.cricket",
+    "intent": "none",
+    "suitability": "low_risk"
+  }
+}

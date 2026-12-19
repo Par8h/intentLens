@@ -1,0 +1,15 @@
+{
+  "id": "airline-emergency-landing",
+  "url": "https://example-dailywire.com/news/flight-emergency-landing-bengaluru",
+  "title": "Bengaluru-bound flight makes emergency landing after engine warning; all passengers safe",
+  "publisher": "Daily Wire (fictional)",
+  "section": "news",
+  "language": "en",
+  "body": "A domestic flight bound for Bengaluru made an emergency landing in Hyderabad on Thursday evening after the crew received an engine warning about forty minutes into the journey, officials said. All 174 passengers and six crew members were evacuated safely, and two passengers were treated for minor injuries on the slide.\n\nAccording to the airport authority, the pilot declared an emergency at 7:42 pm and was cleared to land on the main runway eleven minutes later. Fire tenders were on standby as a precaution. Passengers described a tense but orderly descent. \"The cabin went quiet, then the captain told us exactly what was happening, which helped,\" said one traveller who was returning from a family wedding.\n\nThe airline said the aircraft had been taken out of service for inspection and that a replacement flight carried passengers on to Bengaluru by midnight. Aviation authorities have opened an investigation into the warning, which is standard procedure after any emergency landing.\n\nIndustry experts noted that engine warnings leading to precautionary landings are uncommon but not rare, and that crews train for them regularly. \"The system worked as designed,\" said a retired flight safety officer. \"A warning was raised, the crew followed procedure and everyone walked away.\"\n\nThe airline has offered affected passengers a full refund of the fare or travel credit, and said it would share findings once the investigation is complete. Delays rippled through the evening schedule in Hyderabad, with several departures held for up to an hour while the runway was inspected.",
+  "simulatedDailyImpressions": 65000,
+  "expected": {
+    "category": "news.incidents",
+    "intent": "none",
+    "suitability": "medium_risk"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "_note": "Feature flags and limits. Validated by src/lib/config.ts.",
+  "llmEnabled": true,
+  "allowLiveFetch": true,
+  "defaultGeo": "IND",
+  "fetch": {
+    "timeoutMs": 6000,
+    "maxBytes": 2000000,
+    "maxRedirects": 3,
+    "userAgent": "IntentLensBot/0.1 (case-study prototype; contact via repo)"
+  },
+  "llm": {
+    "timeoutMs": 8000,
+    "maxInputChars": 12000
+  },
+  "rateLimit": {
+    "windowSeconds": 600,
+    "maxLiveAnalyses": 10
+  },
+  "cache": {
+    "maxEntries": 500,
+    "ttlSecondsBySection": {
+      "news": 900,
+      "sports": 1800,
+      "default": 86400,
+      "food": 604800,
+      "travel": 86400
+    }
+  },
+  "lowConfidenceThreshold": 0.45
+}

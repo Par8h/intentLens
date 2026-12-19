@@ -1,0 +1,15 @@
+{
+  "id": "budget-phone-deals",
+  "url": "https://example-gadgetbay.in/deals/best-phones-under-20000-sale",
+  "title": "Best phones under Rs 20,000 in this week's sale: our top picks",
+  "publisher": "GadgetBay (fictional)",
+  "section": "technology",
+  "language": "en",
+  "body": "This week's year-end sale has pushed several strong smartphones below Rs 20,000, and some of the discounts end on Sunday. We have tested all the phones below and picked the ones worth buying now.\n\nBest overall: a 5G phone with a bright 120 Hz display, a capable 50 MP main camera and a 5,000 mAh battery that lasted a full day and a half in our tests. It normally sells for Rs 21,999 and is now Rs 18,499 with a bank card offer. If you want one phone that does everything well, add this to cart before the sale ends.\n\nBest camera: a slightly older model that still takes the most natural photos in this price range, especially portraits and low-light shots. It is down to Rs 17,999, the lowest price we have tracked.\n\nBest battery life: a 6,000 mAh phone with a modest processor that easily lasts two days. At Rs 13,999 it is the best deal for parents or anyone who hates charging.\n\nWhat to watch out for: check that the discount is on the variant you want, since the 8 GB RAM versions are often excluded. Compare the final price after exchange and card offers, not the headline price. Stock on the best overall pick was already limited on Thursday evening.\n\nPrices were checked on Friday morning and may change. We earn nothing from these links.",
+  "simulatedDailyImpressions": 54000,
+  "expected": {
+    "category": "technology.phones",
+    "intent": "purchase_ready",
+    "suitability": "low_risk"
+  }
+}
