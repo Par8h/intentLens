@@ -3,6 +3,24 @@
 Add new decisions at the top. Never delete one; mark it superseded.
 Format: ID, date, decision, why, alternatives considered.
 
+## D-019 (2026-12-20) Phase 7 hardening and handover
+- One error boundary at the root (`src/app/error.tsx`) covers every page: it
+  renders inside the root layout, so the nav and footer stay usable and the
+  visitor gets "Try again" and a link to the overview. `global-error.tsx`
+  handles a failing root layout; `not-found.tsx` lists the real screens.
+  Per-route boundaries were not added: they would repeat the same component.
+- `postJson` now tells apart the app's own error envelope (shown as sent) and a
+  platform reply that is not JSON, such as a Vercel function timeout page: the
+  latter is explained by HTTP status (timeout, too large, rate limited, not
+  available, server problem) instead of a parser error.
+- README rewritten for a reader of the repo: what it is, the five-minute demo,
+  how to run and deploy, the three layers, and links to the docs.
+- Handover checks, 2026-12-20: the full demo script passed on the deployed URL
+  with the Gemini key (including a live URL labelled by the LLM in about 3 s), in
+  a fresh tab at desktop size and at 375 px. The no-key run was done on a local
+  production build with `.env.local` removed: same figures, and a pasted URL
+  falls back to the built-in classifier with "no LLM provider configured".
+
 ## D-018 (2026-12-20) Phase 6 Overview, How it works, polish
 - The demo-mode banner is a client component that asks `/api/health` at runtime.
   Pages are prerendered (D-008), so reading env during render would freeze the
