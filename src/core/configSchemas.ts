@@ -192,7 +192,9 @@ export type AuctionConfig = z.infer<typeof AuctionConfigSchema>;
 
 export const ExperimentConfigSchema = configObject({
   defaultImpressions: positiveInt,
-  defaultSeed: z.number().int(),
+  defaultSeed: z.number().int().min(0),
+  minImpressions: positiveInt,
+  maxImpressions: positiveInt,
   treatmentShare: z.number().gt(0).lt(1),
   baseCtr: unit,
   ctrLiftPerRelevance: z.number().min(0),

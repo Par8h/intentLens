@@ -153,7 +153,9 @@ with no page context, suitability, exclusions and sensitivity cannot be.
 
 Other config files (`app.json`, `taxonomy.json`, `experiment.json`) are validated
 by schemas in `src/core/configSchemas.ts`; their shape is defined by the committed
-JSON. `experiment.json` includes `controlCvrMultiplier` (control ignores intent).
+JSON. `experiment.json` includes `controlCvrMultiplier` (control ignores intent)
+and `minImpressions` / `maxImpressions` (bounds on N; the build checks
+`min <= defaultImpressions <= max`).
 Keys starting with `_` (such as `_note`) are documentation and must be allowed;
 any other unknown key fails the build.
 
@@ -230,6 +232,34 @@ One mode per call; the Auction screen's "compare both" makes two calls.
   pmpSnippet: object;               // what a DSP sees in imp.pmp
 }
 ```
+
+## DealRequest (body of POST /api/deals)
+```ts
+{ rules: DealRules; name?: string }   // strict; name at most 80 chars
+```
+Empty `categories`, `intentStages` or `geo` mean "any". Each category ref must be a
+tier1 or a category id in `taxonomy.json`, else BAD_INPUT. Matching reads the
+committed fixtures only (never the per-instance cache), so the same rules give the
+same result on any instance.
+
+## DealResponse (data of /api/deals)
+```ts
+{
+  deal: Deal;
+  excludedPages: { sampleId: string; title: string; reason: string }[];  // first failing rule
+  seedDeal: { name: string; buyers: string[] } | null;  // set when the rules equal a seed deal;
+                                                          // buyers = advertisers listing its id in dealIds
+}
+```
+
+## ExperimentRequest (body of POST /api/experiment)
+```ts
+{ impressions: number; seed: number; geo?: string }   // strict; integers; seed 0..4294967295 (uint32)
+```
+`impressions` outside `experiment.json` `minImpressions..maxImpressions` returns
+BAD_INPUT. `geo` defaults to `app.defaultGeo`. The response data is an
+`ExperimentResult`. Pages are the committed fixtures, weighted by
+`simulatedDailyImpressions`.
 
 ## ExperimentResult
 ```ts

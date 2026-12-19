@@ -26,6 +26,11 @@ export function categoryMatches(ref: string, category: Pick<SignalCategory, "id"
   return ref === category.id || ref === category.tier1;
 }
 
+/** True when a targeting reference names a real category id or tier1 in the taxonomy. */
+export function isKnownCategoryRef(taxonomy: TaxonomyConfig, ref: string): boolean {
+  return taxonomy.categories.some((c) => c.id === ref || c.tier1 === ref);
+}
+
 /** Sensitive category ids found among the page's categories. */
 export function sensitiveCategoriesOf(taxonomy: TaxonomyConfig, categories: SignalCategory[]): string[] {
   const hits = categories.filter((c) => taxonomy.sensitiveCategories.some((ref) => categoryMatches(ref, c)));

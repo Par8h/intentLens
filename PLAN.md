@@ -57,9 +57,9 @@ Rules for Claude Code:
 - [x] Check: demo steps 2 and 3 of docs/PRD.md section 8 work end to end on the deployed URL
 
 ## Phase 5: Deals and Experiment screens
-- [ ] `/api/deals` + Deal builder: rule controls, live matching pages with reasons, deal ID, simulated reach, `pmp` snippet with copy button
-- [ ] `/api/experiment` + Experiment screen: N and seed inputs; metric cards with CIs; lift; verdict; bar chart treatment vs control (simple SVG or a small chart library); "Simulated" label on every number
-- [ ] Check: demo steps 4 and 5 work; same seed gives same numbers after reload
+- [x] `/api/deals` + Deal builder: rule controls, live matching pages with reasons, deal ID, simulated reach, `pmp` snippet with copy button
+- [x] `/api/experiment` + Experiment screen: N and seed inputs; metric cards with CIs; lift; verdict; bar chart treatment vs control (simple SVG or a small chart library); "Simulated" label on every number
+- [x] Check: demo steps 4 and 5 work; same seed gives same numbers after reload
 
 ## Phase 6: Overview, How it works, polish
 - [ ] Overview: thesis, guided 4-step demo with links, assumptions list

@@ -4,6 +4,7 @@ import {
   compareIntent,
   compareSuitability,
   findCategory,
+  isKnownCategoryRef,
   raiseSuitability,
   sensitiveCategoriesOf,
   suitabilityWithin,
@@ -35,6 +36,15 @@ describe("lookups", () => {
     const cats = [cat("health.conditions", "health"), cat("health.fitness", "health"), cat("news.politics", "news")];
     expect(sensitiveCategoriesOf(tax, cats)).toEqual(["health.conditions", "news.politics"]);
     expect(sensitiveCategoriesOf(tax, [cat("travel.hotels", "travel")])).toEqual([]);
+  });
+});
+
+describe("isKnownCategoryRef", () => {
+  it("accepts category ids and tier1s, rejects anything else", () => {
+    expect(isKnownCategoryRef(config.taxonomy, "travel")).toBe(true);
+    expect(isKnownCategoryRef(config.taxonomy, "travel.hotels")).toBe(true);
+    expect(isKnownCategoryRef(config.taxonomy, "travel.space")).toBe(false);
+    expect(isKnownCategoryRef(config.taxonomy, "")).toBe(false);
   });
 });
 

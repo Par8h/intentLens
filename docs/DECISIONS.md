@@ -3,6 +3,40 @@
 Add new decisions at the top. Never delete one; mark it superseded.
 Format: ID, date, decision, why, alternatives considered.
 
+## D-017 (2026-12-19) Phase 5 Deals and Experiment screens
+- `POST /api/deals` takes `DealRequestSchema` (`rules` + optional `name`) and
+  returns `DealResponseSchema`: the `Deal`, every left-out sample page with the
+  first rule it fails, and `seedDeal` (name and buying advertisers) when the
+  rules equal a seed deal. Showing left-out pages makes the builder explain
+  itself instead of silently dropping pages.
+- Unknown category refs are rejected (BAD_INPUT): they would match nothing and
+  look like a broken deal.
+- Deals and the experiment read only committed fixtures (`fixturePages()`), never
+  the per-instance cache, so "same seed, same numbers" holds across serverless
+  instances and reloads.
+- `POST /api/experiment` takes `{ impressions, seed, geo? }`. Seeds are uint32
+  because mulberry32 reduces any seed to 32 bits; two different seeds that
+  collide would otherwise give the same run. N is bounded by
+  `experiment.json` `minImpressions` (1,000) and `maxImpressions` (200,000):
+  the simulation is one loop per impression, and 200,000 runs in well under a
+  second. The build checks min <= default <= max.
+- Both routes are POST: under Cache Components a GET that reads no request data
+  would be prerendered (D-008).
+- The Experiment screen keeps N and seed in the URL (`?n=&seed=`), so a reload
+  reruns the same simulation. It runs on submit, not per keystroke. The Deal
+  builder re-runs on every rule change (250 ms debounce for the name field) and
+  opens on the first seed deal, so demo step 4 shows `IL-F9EDE820`.
+- `blocked` is not offered as a deal's suitability limit: `matchDeal` always
+  excludes blocked pages.
+- The chart is hand-written SVG (three panels, each on its own scale because the
+  units differ; Wilson whiskers on CTR and CVR). No chart library was added.
+- At the demo defaults (N = 20,000, seed 42) both arms record 0 conversions
+  (48 clicks in all), so conversion lift shows "n/a" with the reason; CTR
+  (+103%, z = 2.36) and eCPM (+219%) lifts are shown. Other seeds give 0 to 2
+  conversions per arm. This follows from realistic rates in
+  `experiment.json` (0.12% CTR, 2.5% CVR per click); raising N or the rates in
+  config changes it, no code needed.
+
 ## D-016 (2026-12-19) Phase 4 Analyzer and Auction screens
 - `/api/auction` takes exactly one of `sampleId`, `url` or a client-held
   `signal`, plus `mode` and an optional ISO-3 `geo`. One mode per call; the

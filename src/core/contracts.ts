@@ -219,6 +219,24 @@ export const DealSchema = z.object({
 });
 export type Deal = z.infer<typeof DealSchema>;
 
+// Body of POST /api/deals. Empty lists mean "any"; categories are tier1 ids or
+// full category ids from taxonomy.json (unknown refs are rejected by the route).
+export const DealRequestSchema = z.strictObject({
+  rules: DealRulesSchema,
+  name: z.string().max(80).optional(),
+});
+export type DealRequest = z.infer<typeof DealRequestSchema>;
+
+// Data of /api/deals: the deal plus the sample pages it leaves out, so the
+// builder can say why a page is missing rather than just hiding it.
+export const DealResponseSchema = z.object({
+  deal: DealSchema,
+  excludedPages: z.array(z.object({ sampleId: z.string(), title: z.string(), reason: z.string() })),
+  // Set when the rules equal a seed deal in deals.json: only seed deals enter the auction (D-010).
+  seedDeal: z.object({ name: z.string(), buyers: z.array(z.string()) }).nullable(),
+});
+export type DealResponse = z.infer<typeof DealResponseSchema>;
+
 const RateSchema = z.object({ value: unit, ci95: z.tuple([unit, unit]) });
 
 const ArmSchema = z.object({
@@ -244,6 +262,16 @@ export const ExperimentResultSchema = z.object({
   verdict: z.string(),
 });
 export type ExperimentResult = z.infer<typeof ExperimentResultSchema>;
+
+// Body of POST /api/experiment. The upper bound on impressions comes from
+// experiment.json (maxImpressions) and is checked by the pipeline, not here.
+// Seeds are uint32 because mulberry32 reduces any seed to 32 bits.
+export const ExperimentRequestSchema = z.strictObject({
+  impressions: z.number().int().positive(),
+  seed: z.number().int().min(0).max(4294967295),
+  geo: iso3.optional(),
+});
+export type ExperimentRequest = z.infer<typeof ExperimentRequestSchema>;
 
 export const HealthSchema = z.object({
   status: z.literal("up"),

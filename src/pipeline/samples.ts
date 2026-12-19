@@ -36,3 +36,17 @@ export type SampleSource = {
 };
 
 export const bundledSamples: SampleSource = { getSample, sampleForUrl, fixtureFor };
+
+export type FixturePage = { sampleId: string; title: string; signal: ContextSignal; simulatedDailyImpressions: number };
+
+/**
+ * Every sample with its committed fixture. Deals and the experiment read only
+ * these, never the per-instance cache, so the same input gives the same output
+ * on any server instance and after a reload.
+ */
+export function fixturePages(source: Pick<SampleSource, "fixtureFor"> = bundledSamples, pages = samplePages): FixturePage[] {
+  return pages.flatMap((s) => {
+    const signal = source.fixtureFor(s.id);
+    return signal ? [{ sampleId: s.id, title: s.title, signal, simulatedDailyImpressions: s.simulatedDailyImpressions }] : [];
+  });
+}

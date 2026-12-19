@@ -52,3 +52,24 @@ export function moneyDelta(a: number | null, b: number | null): string | null {
   if (Math.abs(d) < 0.005) return "$0.00";
   return `${d > 0 ? "+" : "-"}$${Math.abs(d).toFixed(2)}`;
 }
+
+/** Small rates such as CTR need decimals: 0.00183 -> "0.18%". */
+export function ratePct(n: number, digits = 2): string {
+  return `${(n * 100).toFixed(digits)}%`;
+}
+
+/** Relative lift: 0.184 -> "+18.4%"; null (control was 0) -> "n/a". */
+export function signedPct(n: number | null): string {
+  if (n === null) return "n/a";
+  const v = Math.round(n * 1000) / 10;
+  return `${v > 0 ? "+" : ""}${v.toFixed(1)}%`;
+}
+
+/** A 95% interval as a readable range: [0.0015, 0.0021] -> "0.15% to 0.21%". */
+export function ciRange(ci: [number, number], digits = 2): string {
+  return `${ratePct(ci[0], digits)} to ${ratePct(ci[1], digits)}`;
+}
+
+export function count(n: number): string {
+  return n.toLocaleString("en-US");
+}

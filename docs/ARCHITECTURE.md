@@ -81,7 +81,10 @@ reads a ContextSignal that already exists.
 | `pipeline/analyzePage.ts` | orchestrates cache -> fixture -> (fetch -> extract) -> classify -> cache; owns the instance-wide signal cache (`sharedSignalCache`) | all of pipeline |
 | `pipeline/pageAuction.ts` | auction path: client signal / fixture / cache read / domain fallback -> deal offers -> bid request -> auction. Never fetches, classifies or writes the cache | core, cache, samples |
 | `core/domainFallback.ts` | the cautious signal an unseen URL gets at bid time, from `auction.json` `domainFallback` | taxonomy |
-| `pipeline/samples.ts` | validated sample pages and fixtures from the generated registry | core/contracts |
+| `pipeline/samples.ts` | validated sample pages and fixtures from the generated registry; `fixturePages()` pairs each sample with its fixture for deals and the experiment | core/contracts |
+| `pipeline/dealBuilder.ts` | deal builder: validate category refs, `buildDeal` over fixture pages, reasons for left-out pages, seed-deal lookup | core/deals, core/taxonomy, samples |
+| `pipeline/experimentRun.ts` | experiment: check N against `experiment.json` bounds, run `runExperiment` over fixture pages | core/experiment, samples |
+| `pipeline/inputError.ts` | `PipelineInputError` (code + message) that routes map to the error envelope | core/contracts |
 | `pipeline/rateLimit.ts` | fixed window per IP for live analyses (URL fetches, pasted text) | none |
 | `lib/config.ts` | load and validate `config/*.json` once, plus cross-file checks | zod, core/configSchemas, core/deals |
 | `lib/http.ts` | `{ ok, data }` / `{ ok: false, error }` envelope helpers with output validation | zod |
@@ -114,6 +117,9 @@ reads a ContextSignal that already exists.
    and a simulated timing breakdown (lookup ms, auction ms).
 
 **Deals** and **Experiment** run entirely in `core` over fixtures and config.
+`/api/deals` and `/api/experiment` are POST routes that call
+`pipeline/dealBuilder.ts` and `pipeline/experimentRun.ts`; neither reads the
+cache, fetches or classifies, so results are identical on every instance.
 
 ## 5. Tiered classification (the cost story)
 - Tier 0: fixture / cache (free, instant)

@@ -92,6 +92,11 @@ function crossCheck(c: Config): string[] {
     }
   }
 
+  const { minImpressions, defaultImpressions, maxImpressions } = c.experiment;
+  if (!(minImpressions <= defaultImpressions && defaultImpressions <= maxImpressions)) {
+    problems.push(`experiment: need minImpressions <= defaultImpressions <= maxImpressions (got ${minImpressions}, ${defaultImpressions}, ${maxImpressions})`);
+  }
+
   for (const tier1 of Object.keys(c.auction.floors.byTier1)) {
     if (!tier1s.has(tier1)) problems.push(`auction: floor for unknown tier1 "${tier1}"`);
   }
