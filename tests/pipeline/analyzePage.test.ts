@@ -15,7 +15,9 @@ describe("analyzePage with a sample id", () => {
     const first = await analyzePage({ sampleId: "goa-beach-stays" }, d);
     expect(first.cache).toBe("hit");
     expect(first.signal.source).toBe("fixture");
-    expect(first.signal.model).toBe("heuristic");
+    // model names what produced the committed fixture (heuristic or an LLM id).
+    expect(first.signal.model).toBe(bundledSamples.fixtureFor("goa-beach-stays")?.model);
+    expect(first.signal.model).toBeTruthy();
     const second = await analyzePage({ sampleId: "goa-beach-stays" }, d);
     expect(second.cache).toBe("hit");
     expect(second.signal).toBe(first.signal);

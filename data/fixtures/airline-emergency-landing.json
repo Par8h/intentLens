@@ -5,34 +5,32 @@
   "domain": "example-dailywire.com",
   "title": "Bengaluru-bound flight makes emergency landing after engine warning; all passengers safe",
   "language": "en",
-  "summary": "A domestic flight bound for Bengaluru made an emergency landing in Hyderabad on Thursday evening after the crew received an engine warning about forty minutes into the journey, officials said.",
+  "summary": "A domestic flight to Bengaluru made an emergency landing in Hyderabad due to an engine warning, with all passengers and crew safely evacuated.",
   "categories": [
-    {
-      "id": "news.incidents",
-      "name": "Incidents and accidents",
-      "tier1": "news",
-      "confidence": 0.78
-    },
     {
       "id": "travel.air",
       "name": "Air travel",
       "tier1": "travel",
-      "confidence": 0.72
+      "confidence": 0.95
+    },
+    {
+      "id": "news.incidents",
+      "name": "Incidents and accidents",
+      "tier1": "news",
+      "confidence": 0.8
     }
   ],
   "keywords": [
-    "passengers",
-    "emergency",
-    "investigation",
-    "authorities",
-    "evacuated",
-    "officials said",
     "flight",
+    "emergency landing",
+    "bengaluru",
+    "hyderabad",
+    "engine warning",
     "airline",
-    "runway",
-    "aircraft",
-    "airport",
-    "cabin"
+    "aviation",
+    "passengers",
+    "safety",
+    "investigation"
   ],
   "entities": [
     {
@@ -44,20 +42,19 @@
       "type": "place"
     }
   ],
-  "sentiment": "negative",
-  "sentimentScore": -0.33,
+  "sentiment": "neutral",
+  "sentimentScore": 0,
   "intent": {
     "stage": "none",
-    "confidence": 1,
-    "rationale": "No research, comparison or buying cues found."
+    "confidence": 0.9,
+    "rationale": "The page is a news report about an emergency flight landing with no commercial intent."
   },
   "suitability": {
     "tier": "medium_risk",
     "flags": [
-      "emergency landing",
-      "evacuated"
+      "emergency_incident"
     ],
-    "rationale": "Risk terms found: emergency landing, evacuated."
+    "rationale": "The content covers a flight emergency handled safely without casualties, fitting a factual news context."
   },
   "sensitive": {
     "isSensitive": false,
@@ -71,8 +68,8 @@
     ]
   },
   "source": "fixture",
-  "model": "heuristic",
-  "processedAt": "2026-12-19T14:31:29.769Z",
-  "latencyMs": 8,
+  "model": "gemini-3.5-flash-lite",
+  "processedAt": "2026-12-19T16:58:33.601Z",
+  "latencyMs": 1507,
   "ttlSeconds": 900
 }

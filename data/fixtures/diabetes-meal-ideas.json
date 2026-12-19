@@ -5,41 +5,48 @@
   "domain": "example-wellnessjournal.com",
   "title": "Living with type 2 diabetes: simple everyday meal ideas",
   "language": "en",
-  "summary": "A type 2 diabetes diagnosis often comes with a long list of foods to avoid, which can make everyday cooking feel like a test.",
+  "summary": "This article offers practical everyday meal ideas and dietary tips for individuals managing type 2 diabetes.",
   "categories": [
     {
       "id": "health.conditions",
       "name": "Medical conditions",
       "tier1": "health",
       "confidence": 0.95
+    },
+    {
+      "id": "food.recipes",
+      "name": "Recipes",
+      "tier1": "food",
+      "confidence": 0.8
     }
   ],
   "keywords": [
-    "diabetes",
+    "type 2 diabetes",
+    "meal ideas",
+    "dietitian",
     "blood sugar",
-    "diagnosis",
-    "doctor",
-    "insulin",
-    "medication",
-    "blood",
-    "changes",
-    "everyday",
-    "fish",
-    "ideas",
-    "keep"
+    "healthy eating",
+    "millets",
+    "diabetes management",
+    "nutrition"
   ],
-  "entities": [],
+  "entities": [
+    {
+      "name": "type 2 diabetes",
+      "type": "other"
+    }
+  ],
   "sentiment": "positive",
-  "sentimentScore": 0.33,
+  "sentimentScore": 0.6,
   "intent": {
-    "stage": "inspiration",
-    "confidence": 0.83,
-    "rationale": "Strongest cues are inspiration: \"ideas\" (4 of 4 cue hits)."
+    "stage": "research",
+    "confidence": 0.9,
+    "rationale": "The reader is learning how to structure meals to manage a medical condition."
   },
   "suitability": {
     "tier": "low_risk",
     "flags": [],
-    "rationale": "No risk terms found."
+    "rationale": "The content is standard wellness and dietary advice with no brand safety risks."
   },
   "sensitive": {
     "isSensitive": true,
@@ -55,8 +62,8 @@
     ]
   },
   "source": "fixture",
-  "model": "heuristic",
-  "processedAt": "2026-12-19T14:31:29.781Z",
-  "latencyMs": 1,
+  "model": "gemini-3.5-flash-lite",
+  "processedAt": "2026-12-19T16:58:51.409Z",
+  "latencyMs": 1260,
   "ttlSeconds": 86400
 }

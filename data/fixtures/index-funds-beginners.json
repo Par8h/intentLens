@@ -5,46 +5,49 @@
   "domain": "example-moneywise.in",
   "title": "Index funds explained: a beginner's guide to your first SIP",
   "language": "en",
-  "summary": "If you have just started earning and want to invest without picking individual stocks, an index fund is the simplest place to begin.",
+  "summary": "This beginner's guide explains index funds, systematic investment plans, and key factors to evaluate before starting to invest.",
   "categories": [
     {
       "id": "finance.investing",
       "name": "Investing",
       "tier1": "finance",
-      "confidence": 0.92
+      "confidence": 0.98
+    },
+    {
+      "id": "finance.banking",
+      "name": "Banking",
+      "tier1": "finance",
+      "confidence": 0.4
     }
   ],
   "keywords": [
     "index fund",
     "sip",
-    "nifty",
-    "returns",
-    "stock",
-    "expense ratio",
+    "systematic investment plan",
+    "nifty 50",
+    "beginner investing",
     "mutual fund",
-    "fund",
-    "index",
-    "market",
-    "account",
-    "check"
+    "expense ratio",
+    "tracking error",
+    "stock market"
   ],
   "entities": [
     {
-      "name": "Nifty",
+      "name": "Nifty 50",
       "type": "other"
     }
   ],
-  "sentiment": "neutral",
-  "sentimentScore": 0,
+  "sentiment": "positive",
+  "sentimentScore": 0.6,
   "intent": {
     "stage": "research",
-    "confidence": 1,
-    "rationale": "Strongest cues are research: \"guide\", \"what is\", \"explained\", \"beginner\" (13 of 13 cue hits)."
+    "confidence": 0.95,
+    "rationale": "The reader is learning how index funds and SIPs work through an introductory beginner guide."
   },
   "suitability": {
     "tier": "low_risk",
     "flags": [],
-    "rationale": "No risk terms found."
+    "rationale": "The content is safe, standard educational material about personal finance and investing."
   },
   "sensitive": {
     "isSensitive": false,
@@ -58,8 +61,8 @@
     ]
   },
   "source": "fixture",
-  "model": "heuristic",
-  "processedAt": "2026-12-19T14:31:29.784Z",
-  "latencyMs": 1,
+  "model": "gemini-3.5-flash-lite",
+  "processedAt": "2026-12-19T16:59:09.607Z",
+  "latencyMs": 1285,
   "ttlSeconds": 86400
 }

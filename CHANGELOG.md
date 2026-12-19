@@ -2,6 +2,7 @@
 
 One line per change, newest first. Format: `YYYY-MM-DD  phase/area  what changed`.
 
+- 2026-12-19  phase 3  Fixtures regenerated with gemini-3.5-flash-lite (tier1 7/8, intent 8/8, suitability 8/8); Goa contextual auction now $4.77; D-015.
 - 2026-12-19  phase 3  Gemini provider moved to the Interactions API (generateContent returns 404 for new keys); provider error messages now appear in fallbackReason; D-014.
 - 2026-12-19  phase 3  Live URLs and the AI tier: SSRF-guarded fetchPage (DNS-pinned check, redirects re-checked, 6 s / 2 MB), Readability extraction, Gemini and Anthropic REST providers + mock, LLM classifier with heuristic fallback and reasons, fixed-window rate limit, /api/analyze accepts `url`; D-013.
 - 2026-12-19  phase 2  Pipeline without AI: heuristic classifier (config-driven rules), fixtures + static registry (`npm run fixtures`), LRU cache with TTL by section, analyzePage orchestrator, POST /api/analyze for sampleId and text; heuristic eval 8/8 tier1, 8/8 suitability; D-012.

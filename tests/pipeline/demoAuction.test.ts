@@ -21,12 +21,13 @@ function auction(signal: ContextSignal, mode: AuctionMode) {
 }
 
 // Real fixtures, not hand-made signals: the demo script (docs/PRD.md section 8) runs on these.
-describe("demo auction on the committed Goa fixture (D-011)", () => {
+describe("demo auction on the committed Goa fixture (D-011, D-015)", () => {
   it("contextual: Coastline Stays wins through the seed deal", () => {
     const r = auction(fixture("goa-beach-stays"), "contextual");
     expect(r.winner).toMatchObject({ campaignId: "coastline-stays", viaDeal: "IL-F9EDE820" });
-    // D-011 quoted $4.60 on a hand-made signal; the real fixture is more relevant (D-012).
-    expect(r.clearingPriceCpm).toBe(4.66);
+    // Moves when fixtures are regenerated: $4.60 hand-made (D-011), $4.66 heuristic
+    // (D-012), $4.77 with Gemini labels (D-015).
+    expect(r.clearingPriceCpm).toBe(4.77);
   });
 
   it("control: run-of-network FizzUp wins at a lower price", () => {

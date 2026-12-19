@@ -5,41 +5,37 @@
   "domain": "example-homekitchen.com",
   "title": "Rainy day comfort: five monsoon recipes to cook this weekend",
   "language": "en",
-  "summary": "Nothing matches the sound of rain on the window and something sizzling in the kitchen.",
+  "summary": "This article provides five comforting monsoon recipes that can be made using basic pantry ingredients for a rainy day.",
   "categories": [
     {
       "id": "food.recipes",
       "name": "Recipes",
       "tier1": "food",
-      "confidence": 0.97
+      "confidence": 0.99
     }
   ],
   "keywords": [
-    "cook",
-    "recipe",
-    "chutney",
-    "fry",
-    "ingredients",
-    "pakora",
-    "simmer",
-    "tablespoon",
-    "chilli",
-    "water",
-    "add",
-    "bread"
+    "monsoon recipes",
+    "onion pakoras",
+    "masala chai",
+    "street style corn",
+    "tomato rasam",
+    "bread upma",
+    "comfort food",
+    "rainy day recipes"
   ],
   "entities": [],
   "sentiment": "positive",
-  "sentimentScore": 0.33,
+  "sentimentScore": 0.8,
   "intent": {
     "stage": "inspiration",
-    "confidence": 0.83,
-    "rationale": "Strongest cues are inspiration: \"cosy\", \"comfort\" (5 of 6 cue hits)."
+    "confidence": 0.9,
+    "rationale": "The reader is browsing monsoon recipe ideas to cook at home."
   },
   "suitability": {
     "tier": "low_risk",
     "flags": [],
-    "rationale": "No risk terms found."
+    "rationale": "The content is a standard, family-friendly food and recipe article."
   },
   "sensitive": {
     "isSensitive": false,
@@ -54,8 +50,8 @@
     ]
   },
   "source": "fixture",
-  "model": "heuristic",
-  "processedAt": "2026-12-19T14:31:37.091Z",
-  "latencyMs": 0,
+  "model": "gemini-3.5-flash-lite",
+  "processedAt": "2026-12-19T16:59:15.395Z",
+  "latencyMs": 1247,
   "ttlSeconds": 604800
 }

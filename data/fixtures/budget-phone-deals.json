@@ -5,41 +5,43 @@
   "domain": "example-gadgetbay.in",
   "title": "Best phones under Rs 20,000 in this week's sale: our top picks",
   "language": "en",
-  "summary": "This week's year-end sale has pushed several strong smartphones below Rs 20,000, and some of the discounts end on Sunday.",
+  "summary": "An article provides a curated list of recommended smartphones under Rs 20,000 available during the current year-end sale.",
   "categories": [
     {
       "id": "technology.phones",
       "name": "Smartphones",
       "tier1": "technology",
-      "confidence": 0.8
+      "confidence": 0.98
     }
   ],
   "keywords": [
-    "phone",
-    "camera",
-    "5g",
-    "battery life",
-    "display",
-    "processor",
-    "smartphone",
-    "best",
-    "price",
+    "smartphones",
+    "best phones",
     "sale",
-    "battery",
-    "below"
+    "budget phones",
+    "5g phone",
+    "camera phone",
+    "battery life",
+    "offers",
+    "discounts"
   ],
-  "entities": [],
+  "entities": [
+    {
+      "name": "example-gadgetbay.in",
+      "type": "org"
+    }
+  ],
   "sentiment": "positive",
-  "sentimentScore": 0.75,
+  "sentimentScore": 0.7,
   "intent": {
     "stage": "purchase_ready",
-    "confidence": 0.75,
-    "rationale": "Strongest cues are purchase ready: \"discount\", \"deal\", \"sale\" (8 of 16 cue hits)."
+    "confidence": 0.95,
+    "rationale": "The reader is presented with specific time-sensitive sale deals and direct purchase recommendations."
   },
   "suitability": {
     "tier": "low_risk",
     "flags": [],
-    "rationale": "No risk terms found."
+    "rationale": "This is a standard consumer technology buying guide with no brand safety risks."
   },
   "sensitive": {
     "isSensitive": false,
@@ -54,8 +56,8 @@
     ]
   },
   "source": "fixture",
-  "model": "heuristic",
-  "processedAt": "2026-12-19T14:31:37.086Z",
-  "latencyMs": 1,
+  "model": "gemini-3.5-flash-lite",
+  "processedAt": "2026-12-19T16:58:39.612Z",
+  "latencyMs": 1439,
   "ttlSeconds": 86400
 }

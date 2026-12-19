@@ -5,41 +5,39 @@
   "domain": "example-sportsdesk.com",
   "title": "Thrilling last-over win seals the T20 final",
   "language": "en",
-  "summary": "It came down to the final over, and the young left-arm bowler held his nerve.",
+  "summary": "The home side secured a thrilling last-over victory in the T20 final following a dramatic turnaround and tight bowling.",
   "categories": [
     {
       "id": "sports.cricket",
       "name": "Cricket",
       "tier1": "sports",
-      "confidence": 1
+      "confidence": 0.98
     }
   ],
   "keywords": [
-    "over",
-    "final",
-    "t20",
+    "t20 final",
+    "cricket match",
     "wicket",
-    "innings",
-    "batter",
     "bowler",
-    "wickets",
-    "win",
-    "balls",
     "captain",
-    "home"
+    "player of the match",
+    "death bowling",
+    "chasing",
+    "partnership",
+    "tournament"
   ],
   "entities": [],
   "sentiment": "positive",
-  "sentimentScore": 0.71,
+  "sentimentScore": 0.8,
   "intent": {
     "stage": "none",
     "confidence": 1,
-    "rationale": "No research, comparison or buying cues found."
+    "rationale": "The page is a sports match report recounting a T20 cricket final."
   },
   "suitability": {
     "tier": "low_risk",
     "flags": [],
-    "rationale": "No risk terms found."
+    "rationale": "Standard sports reporting containing no brand safety risks."
   },
   "sensitive": {
     "isSensitive": false,
@@ -53,8 +51,8 @@
     ]
   },
   "source": "fixture",
-  "model": "heuristic",
-  "processedAt": "2026-12-19T14:31:37.087Z",
-  "latencyMs": 1,
+  "model": "gemini-3.5-flash-lite",
+  "processedAt": "2026-12-19T16:58:45.554Z",
+  "latencyMs": 1351,
   "ttlSeconds": 1800
 }

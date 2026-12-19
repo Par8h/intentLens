@@ -49,7 +49,7 @@ Rules for Claude Code:
 - [x] `rateLimit.ts`: 10 live analyses per IP per 10 minutes (values in `app.json`); fixtures and cache hits are not limited
 - [x] `/api/analyze` accepts `url`
 - [x] Check: with no key, a pasted URL returns a heuristic signal with `fallbackReason: "no LLM provider configured"`; with a key, `source: "llm"`
-- [ ] Optional: user runs `npm run fixtures` with a key so committed fixtures carry LLM-quality labels
+- [x] Optional: user runs `npm run fixtures` with a key so committed fixtures carry LLM-quality labels
 
 ## Phase 4: Analyzer and Auction screens
 - [ ] Analyzer: sample picker, URL input, text input; ContextSignal card (chips for categories with confidence bars, intent badge + rationale, suitability badge + flags, sentiment, quality meter, entities, keywords, summary); source/latency/cache badges; JSON toggle; loading and error states

@@ -3,6 +3,23 @@
 Add new decisions at the top. Never delete one; mark it superseded.
 Format: ID, date, decision, why, alternatives considered.
 
+## D-015 (2026-12-19) Committed fixtures now carry Gemini labels
+`npm run fixtures` was run with `gemini-3.5-flash-lite`. Against the samples'
+`expected` labels: tier1 7/8, intent 8/8, suitability 8/8 (heuristic: 8/8,
+7/8, 8/8). The miss is the airline emergency-landing page, now
+`travel.air` (0.95) ahead of `news.incidents` (0.80); suitability stays
+`medium_risk`, so in contextual mode only Brightwire News may bid and travel
+brands are still kept off it. The diabetes page is now `research`, fixing the
+heuristic's one intent miss.
+- Supersedes D-012's figure: on the Goa fixture, contextual mode now clears at
+  $4.77 (Coastline Stays via `IL-F9EDE820`); control still clears at $0.98
+  (FizzUp). `tests/pipeline/demoAuction.test.ts` locks both.
+- The heuristic-drift test in `tests/pipeline/samples.test.ts` skips LLM
+  fixtures by design; the heuristic classifier stays covered by
+  `heuristicEval.test.ts` on the sample text.
+- Regenerating with a key rewrites every fixture (LLM output varies), so do it
+  deliberately and update the locked figures in the same commit.
+
 ## D-014 (2026-12-19) Gemini moves to the Interactions API
 Supersedes the Gemini part of D-013. During the keyed check, a newly created
 API key got an empty HTTP 404 from `models/{id}:generateContent` for every

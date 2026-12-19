@@ -5,70 +5,76 @@
   "domain": "example-travelnotes.com",
   "title": "12 Goa beach stays for December, compared on price and quiet",
   "language": "en",
-  "summary": "December is the busiest month on the Goa coast, so the stay you pick decides whether your trip feels calm or crowded.",
+  "summary": "A comparison of twelve beachfront stays in North and South Goa for December, evaluating prices, noise levels, and booking flexibility.",
   "categories": [
     {
       "id": "travel.hotels",
       "name": "Hotels and stays",
       "tier1": "travel",
-      "confidence": 0.87
+      "confidence": 0.95
+    },
+    {
+      "id": "travel.destinations",
+      "name": "Destinations",
+      "tier1": "travel",
+      "confidence": 0.85
     }
   ],
   "keywords": [
-    "stay",
-    "room",
-    "villa",
-    "beachfront",
+    "goa hotels",
+    "beachfront stays",
+    "december travel",
+    "north goa",
+    "south goa",
+    "agonda",
+    "palolem",
+    "assagao",
+    "morjim",
+    "hotel prices",
     "booking",
-    "boutique",
-    "check-in",
-    "homestay",
-    "hotel",
-    "goa",
-    "night",
-    "agonda"
+    "homestay"
   ],
   "entities": [
+    {
+      "name": "Goa",
+      "type": "place"
+    },
+    {
+      "name": "North Goa",
+      "type": "place"
+    },
+    {
+      "name": "South Goa",
+      "type": "place"
+    },
     {
       "name": "Agonda",
       "type": "place"
     },
     {
       "name": "Palolem",
-      "type": "other"
-    },
-    {
-      "name": "Morjim",
-      "type": "other"
+      "type": "place"
     },
     {
       "name": "Assagao",
       "type": "place"
     },
     {
-      "name": "Goa",
-      "type": "other"
-    },
-    {
-      "name": "South Goa",
-      "type": "other"
-    },
-    {
-      "name": "Portuguese",
-      "type": "other"
+      "name": "Morjim",
+      "type": "place"
     }
   ],
   "sentiment": "positive",
-  "sentimentScore": 0.75,
+  "sentimentScore": 0.7,
   "intent": {
     "stage": "comparison",
-    "confidence": 0.95,
-    "rationale": "Strongest cues are comparison: \"compared\", \"best\", \"which one\", \"shortlist\" (9 of 10 cue hits)."
+    "confidence": 0.9,
+    "rationale": "The page directly compares twelve Goa beachfront stays on price, quiet, and booking terms."
   },
   "suitability": {
     "tier": "low_risk",
     "flags": [],
-    "rationale": "No risk terms found."
+    "rationale": "The content is a standard travel accommodation review and comparison with no brand safety risks."
   },
   "sensitive": {
     "isSensitive": false,
@@ -82,8 +88,8 @@
     ]
   },
   "source": "fixture",
-  "model": "heuristic",
-  "processedAt": "2026-12-19T14:31:37.090Z",
-  "latencyMs": 0,
+  "model": "gemini-3.5-flash-lite",
+  "processedAt": "2026-12-19T16:59:03.456Z",
+  "latencyMs": 1650,
   "ttlSeconds": 86400
 }

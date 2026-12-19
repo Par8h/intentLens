@@ -5,34 +5,30 @@
   "domain": "example-autodesk.in",
   "title": "Electric SUV comparison: which family EV gives the best real-world range?",
   "language": "en",
-  "summary": "Electric SUVs are now the fastest-growing part of the family car market, but claimed range and real-world range are rarely the same thing.",
+  "summary": "An editorial review compares the real-world range, charging speed, and pricing of four electric SUVs on a test drive from Bengaluru to Mysuru.",
   "categories": [
     {
       "id": "autos.ev",
       "name": "Electric vehicles",
       "tier1": "autos",
-      "confidence": 0.85
+      "confidence": 0.98
     },
     {
       "id": "autos.buying",
       "name": "Car buying",
       "tier1": "autos",
-      "confidence": 0.57
+      "confidence": 0.95
     }
   ],
   "keywords": [
-    "range",
-    "electric",
-    "battery",
-    "charging",
-    "ev",
-    "kwh",
-    "fast charger",
-    "suv",
-    "ex-showroom",
-    "test drive",
-    "variant",
-    "bengaluru"
+    "electric suv",
+    "ev range",
+    "family car",
+    "bengaluru to mysuru",
+    "charging speed",
+    "battery warranty",
+    "ev test drive",
+    "electric vehicle price"
   ],
   "entities": [
     {
@@ -45,16 +41,16 @@
     }
   ],
   "sentiment": "positive",
-  "sentimentScore": 0.6,
+  "sentimentScore": 0.7,
   "intent": {
     "stage": "comparison",
-    "confidence": 0.96,
-    "rationale": "Strongest cues are comparison: \"comparison\", \"best\", \"review\", \"which one\" (11 of 12 cue hits)."
+    "confidence": 0.9,
+    "rationale": "The article compares four electric SUVs to help readers decide which one to shortlist."
   },
   "suitability": {
     "tier": "low_risk",
     "flags": [],
-    "rationale": "No risk terms found."
+    "rationale": "Standard automotive review content suitable for all brands."
   },
   "sensitive": {
     "isSensitive": false,
@@ -68,8 +64,8 @@
     ]
   },
   "source": "fixture",
-  "model": "heuristic",
-  "processedAt": "2026-12-19T14:31:37.089Z",
-  "latencyMs": 0,
+  "model": "gemini-3.5-flash-lite",
+  "processedAt": "2026-12-19T16:58:57.173Z",
+  "latencyMs": 1782,
   "ttlSeconds": 86400
 }
