@@ -24,6 +24,9 @@ https://vercel.com/docs/plans/hobby before you start; they change over time.
 3. In Vercel: Project > Settings > Environment Variables, add
    `LLM_PROVIDER=gemini`, `GEMINI_API_KEY=<key>`, `GEMINI_MODEL=<model id>`.
 4. Redeploy (Deployments > ... > Redeploy). `/api/health` should show `"llm": "configured"`.
+5. Optional: put the same three variables in `.env.local` and run `npm run fixtures`
+   so the committed sample fixtures carry LLM labels. The script stops without
+   writing if any LLM call fails.
 
 Notes:
 - Free-tier quotas are small (a handful of requests per minute). The app's cache,

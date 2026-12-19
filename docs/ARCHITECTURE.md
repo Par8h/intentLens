@@ -49,10 +49,11 @@ reads a ContextSignal that already exists.
 │   ├── components/            # UI building blocks
 │   ├── core/                  # pure domain logic
 │   ├── pipeline/              # I/O: fetch, extract, classify, cache
-│   │   ├── classify/{types,index,heuristic,llm,fixture}.ts
+│   │   ├── classify/{types,index,heuristic,llm,llmSchema,llmPrompt,fixture}.ts
 │   │   ├── classify/rules/        # heuristic parts: categories, intent, sentiment, suitability, quality, extractors
 │   │   ├── generated/registry.ts  # static imports of samples + fixtures, written by `npm run fixtures`
-│   │   └── providers/{types,gemini,anthropic,mock}.ts
+│   │   ├── fetchPage.ts  ssrf.ts  extract.ts  rateLimit.ts
+│   │   └── providers/{types,index,http,gemini,anthropic,mock}.ts
 │   └── lib/                   # config loader, env, random, http helpers
 └── tests/{core,pipeline}/
 ```
@@ -71,14 +72,15 @@ reads a ContextSignal that already exists.
 | `core/bidRequest.ts` | build an OpenRTB 2.6-style request from page + ContextSignal; computes the floor | contracts, taxonomy |
 | `core/deals.ts` | rules -> deal (deterministic ID), matching pages, reach estimate, seed-deal offers | taxonomy, text |
 | `core/experiment.ts` | seeded A/B simulation, metrics, 95% CIs, z-test verdict | auction, bidRequest, deals, lib/random |
-| `pipeline/fetchPage.ts` | safe fetch: http(s) only, block private IPs, 6 s timeout, 2 MB cap | lib/http |
-| `pipeline/extract.ts` | Readability-style main-text extraction, title, language | @mozilla/readability, linkedom |
-| `pipeline/classify/*` | Classifier interface; fixture, heuristic, llm implementations; tier router | core, providers |
-| `pipeline/providers/*` | LlmProvider interface; Gemini (REST), Anthropic (REST), mock | lib/env |
+| `pipeline/fetchPage.ts` | safe fetch: http(s) only, ports 80/443, public IPs only (checked inside the socket's DNS lookup and on every redirect), 6 s deadline, 2 MB cap, HTML only | ssrf, node:http(s) |
+| `pipeline/ssrf.ts` | blocklist of private, loopback, link-local/metadata, CGNAT, multicast and reserved ranges (IPv4, IPv6, mapped) | node:net |
+| `pipeline/extract.ts` | Readability main-text extraction (body-text fallback), title, language; too little text -> FETCH_FAILED | @mozilla/readability, linkedom |
+| `pipeline/classify/*` | Classifier interface; fixture, heuristic, llm implementations; tier router (`index.ts`) | core, providers |
+| `pipeline/providers/*` | LlmProvider interface; Gemini (REST), Anthropic (REST), mock; `providerFromEnv` | lib/env |
 | `pipeline/cache.ts` | in-memory LRU keyed by normalised URL, TTL by page type | core/url |
 | `pipeline/analyzePage.ts` | orchestrates cache -> fixture -> (fetch -> extract) -> classify -> cache | all of pipeline |
 | `pipeline/samples.ts` | validated sample pages and fixtures from the generated registry | core/contracts |
-| `pipeline/rateLimit.ts` | token bucket per IP for /api/analyze live calls | none |
+| `pipeline/rateLimit.ts` | fixed window per IP for live analyses (URL fetches, pasted text) | none |
 | `lib/config.ts` | load and validate `config/*.json` once, plus cross-file checks | zod, core/configSchemas, core/deals |
 | `lib/http.ts` | `{ ok, data }` / `{ ok: false, error }` envelope helpers with output validation | zod |
 | `lib/env.ts` | parse env vars; everything optional | zod |
@@ -88,8 +90,9 @@ reads a ContextSignal that already exists.
 
 **Analyze (offline world, run on demand in the MVP)**
 1. `/api/analyze` receives `{ sampleId }` or `{ url }` or `{ text, title }`.
-2. Normalise URL -> cache lookup -> fixture lookup. Hit: return with `cache: "hit"`.
-3. Miss: rate-limit check -> `fetchPage` -> `extract`.
+2. Normalise URL -> cache lookup -> fixture lookup (by sample id, or by a sample's
+   normalised URL). Hit: return with `cache: "hit"`.
+3. Miss: rate-limit check (URL and pasted text only) -> `fetchPage` -> `extract`.
 4. Classifier router: heuristic always runs (fast baseline). If an LLM provider is
    configured and `app.json.llmEnabled` is true, call it with an 8 s timeout and
    merge its fields over the heuristic result. Any failure -> heuristic result

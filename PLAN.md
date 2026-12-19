@@ -41,13 +41,13 @@ Rules for Claude Code:
 - [x] Check: verify passes; fixtures committed
 
 ## Phase 3: live URLs and the AI tier
-- [ ] `fetchPage.ts`: http/https only; resolve DNS and block private, loopback, link-local and metadata IPs; 6 s timeout; 2 MB cap; follow at most 3 redirects re-checking each; realistic User-Agent naming the project. Tests for blocked cases
-- [ ] `extract.ts` with @mozilla/readability + linkedom; fail clearly on empty text (paywall/JS-only) with code FETCH_FAILED
-- [ ] `providers/types.ts` (`LlmProvider.generateJson(prompt, schema, {timeoutMs})`), `gemini.ts` (REST generateContent with JSON response type, model from `GEMINI_MODEL`), `anthropic.ts` (REST Messages API, model from `ANTHROPIC_MODEL`), `mock.ts` for tests
-- [ ] `classify/llm.ts`: one prompt producing the ContextSignal fields; parse with zod; on any failure return heuristic + `fallbackReason`
-- [ ] Router: heuristic first, LLM merge if enabled; text truncated to ~12k characters before sending
-- [ ] `rateLimit.ts`: 10 live analyses per IP per 10 minutes (values in `app.json`); fixtures and cache hits are not limited
-- [ ] `/api/analyze` accepts `url`
+- [x] `fetchPage.ts`: http/https only; resolve DNS and block private, loopback, link-local and metadata IPs; 6 s timeout; 2 MB cap; follow at most 3 redirects re-checking each; realistic User-Agent naming the project. Tests for blocked cases
+- [x] `extract.ts` with @mozilla/readability + linkedom; fail clearly on empty text (paywall/JS-only) with code FETCH_FAILED
+- [x] `providers/types.ts` (`LlmProvider.generateJson(prompt, schema, {timeoutMs})`), `gemini.ts` (REST generateContent with JSON response type, model from `GEMINI_MODEL`), `anthropic.ts` (REST Messages API, model from `ANTHROPIC_MODEL`), `mock.ts` for tests
+- [x] `classify/llm.ts`: one prompt producing the ContextSignal fields; parse with zod; on any failure return heuristic + `fallbackReason`
+- [x] Router: heuristic first, LLM merge if enabled; text truncated to ~12k characters before sending
+- [x] `rateLimit.ts`: 10 live analyses per IP per 10 minutes (values in `app.json`); fixtures and cache hits are not limited
+- [x] `/api/analyze` accepts `url`
 - [ ] Check: with no key, a pasted URL returns a heuristic signal with `fallbackReason: "no LLM provider configured"`; with a key, `source: "llm"`
 - [ ] Optional: user runs `npm run fixtures` with a key so committed fixtures carry LLM-quality labels
 

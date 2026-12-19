@@ -1,15 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { MemoryLruStore } from "@/pipeline/cache";
 import { AnalyzeError, analyzePage, pastedTextInput, type AnalyzeDeps } from "@/pipeline/analyzePage";
 import { bundledSamples, type SampleSource } from "@/pipeline/samples";
-import { config, stepClock } from "./helpers";
+import { analyzeDeps, config } from "./helpers";
 
 function deps(samples: SampleSource = bundledSamples, overrides: Partial<AnalyzeDeps> = {}): AnalyzeDeps {
-  const now = stepClock();
-  return { config, cache: new MemoryLruStore(50, now), samples, now, ...overrides };
+  return analyzeDeps({ samples, ...overrides });
 }
 
-const noFixtures: SampleSource = { getSample: bundledSamples.getSample, fixtureFor: () => null };
+const noFixtures: SampleSource = { ...bundledSamples, fixtureFor: () => null };
 
 describe("analyzePage with a sample id", () => {
   it("serves the fixture as a hit, then the cache", async () => {

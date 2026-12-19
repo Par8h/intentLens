@@ -3,6 +3,49 @@
 Add new decisions at the top. Never delete one; mark it superseded.
 Format: ID, date, decision, why, alternatives considered.
 
+## D-013 (2026-12-19) Phase 3 live URLs and the AI tier
+- `fetchPage` uses `node:http`/`node:https`, not global `fetch`, so the SSRF
+  check runs inside the socket's own DNS lookup: the address checked is the
+  address connected to, which closes the DNS-rebinding gap of
+  check-then-fetch. Every resolved address must be public. IP literals (which
+  skip `lookup`), `localhost`, credentials in the URL and ports other than
+  `app.json fetch.allowedPorts` (80, 443) are refused up front. Redirects are
+  followed by hand, re-checked on each hop, under one deadline for the chain.
+  The byte cap counts decompressed bytes. Only text/html and xhtml are read.
+- Blocked or malformed URLs return BAD_INPUT; unreachable, slow, oversized,
+  non-HTML or near-empty pages return FETCH_FAILED. "Near-empty" is fewer than
+  `fetch.minExtractedWords` (80) after Readability, then a body-text fallback.
+- The LLM is asked for a smaller schema than ContextSignal (summary,
+  categories, keywords, entities, sentiment, intent, suitability). Category ids
+  are an enum built from `taxonomy.json`; names and tier1s are filled in from
+  the taxonomy, so the model can never invent an id that targeting would miss.
+  Numeric bounds are clamped after parsing rather than sent, because
+  structured-output modes reject some JSON Schema keywords.
+- Merge rules: identity fields from the input; quality and language from the
+  heuristic; `sensitive` recomputed from the final categories; `ttlSeconds`
+  from the final top tier1; `source: "llm"`, `model` = provider model id. The
+  heuristic's one-tier raise for low confidence is not applied to LLM labels.
+- Fallback reasons: `"no LLM provider configured"`, `"LLM tier turned off in
+  config/app.json"`, or `"<provider> labels unavailable (<why>); used the
+  built-in classifier"`. They never contain key material.
+- Anthropic REST sends `anthropic-version: 2026-10-21` with
+  `output_config.format` (json_schema) and no sampling parameters; the text
+  block is found by type because thinking blocks can come first. Gemini sends
+  the key in `x-goog-api-key` (never the URL) with
+  `responseMimeType: application/json` and `responseJsonSchema`.
+  `llm.maxOutputTokens` (4000) is in `app.json`.
+- The rate limit (fixed window, D-010) counts cache misses for URLs and pasted
+  text, since both may spend LLM quota; sample ids, fixtures and cache hits are
+  free. It is in memory, so each serverless instance counts separately: enough
+  to keep a demo inside free quotas, not an abuse control. The client is the
+  first `x-forwarded-for` entry.
+- Pasting a sample page's illustrative URL serves its fixture (lookup by
+  normalised URL), so the demo URLs never trigger a real fetch.
+- The provider is injected through `ClassifyContext`; only `defaultDeps` and
+  the fixtures script read env, so tests never call a real API. The fixtures
+  script loads `.env.local` with `@next/env` and stops if an LLM call fails,
+  rather than writing heuristic labels over LLM fixtures.
+
 ## D-012 (2026-12-19) Phase 2 pipeline choices
 - Sample pages and fixtures reach the app through a generated module of static
   JSON imports (`src/pipeline/generated/registry.ts`, written by `npm run

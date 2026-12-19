@@ -1,13 +1,17 @@
 // Regenerates data/fixtures/<id>.json from data/sample-pages/ and writes the
 // static registry the app bundles (src/pipeline/generated/registry.ts, D-012).
-// Run after changing config/taxonomy.json or adding a sample page.
+// Run after changing config/taxonomy.json or adding a sample page. With an LLM
+// key in .env.local (or the environment) the fixtures carry LLM labels.
 import fs from "node:fs";
 import path from "node:path";
+import { loadEnvConfig } from "@next/env";
 import { SamplePageSchema, type ContextSignal, type SamplePage } from "@/core/contracts";
 import { topCategory } from "@/core/taxonomy";
 import { config } from "@/lib/config";
+import { getEnv } from "@/lib/env";
 import { classifyPage } from "@/pipeline/classify";
 import { parseFixture, toFixture, withoutRunFields } from "@/pipeline/classify/fixture";
+import { providerFromEnv } from "@/pipeline/providers";
 import { sampleToInput } from "@/pipeline/sampleInput";
 
 const root = process.cwd();
@@ -57,12 +61,17 @@ function mark(ok: boolean | undefined): string {
 }
 
 async function main(): Promise<void> {
+  loadEnvConfig(root);
+  const provider = providerFromEnv(getEnv(), config.app.llmEnabled);
+  console.log(provider ? `Labelling with ${provider.name} (${provider.model})` : "No LLM configured: heuristic labels");
   const samples = loadSamples();
   fs.mkdirSync(fixturesDir, { recursive: true });
   const rows: string[] = [];
 
   for (const sample of samples) {
-    const signal = await classifyPage(sampleToInput(sample), { config, now: Date.now });
+    const signal = await classifyPage(sampleToInput(sample), { config, now: Date.now, provider });
+    // A failed LLM call must not silently replace good fixtures with heuristic ones.
+    if (provider && signal.source !== "llm") throw new Error(`${sample.id}: ${signal.fallbackReason ?? "LLM labelling failed"}`);
     const fixture = toFixture(signal);
     const file = path.join(fixturesDir, `${sample.id}.json`);
     const existing = readExisting(file);

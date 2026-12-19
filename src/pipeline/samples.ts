@@ -1,4 +1,5 @@
 import { SamplePageSchema, type ContextSignal, type SamplePage } from "@/core/contracts";
+import { normalizeUrl } from "@/core/url";
 import { parseFixture } from "./classify/fixture";
 import { rawFixtures, rawSamplePages } from "./generated/registry";
 
@@ -18,6 +19,11 @@ export function getSample(id: string): SamplePage | undefined {
   return samplePages.find((s) => s.id === id);
 }
 
+/** The sample whose illustrative URL normalises to this one, so pasting it serves the fixture. */
+export function sampleForUrl(normalizedUrl: string): SamplePage | undefined {
+  return samplePages.find((s) => normalizeUrl(s.url) === normalizedUrl);
+}
+
 export function fixtureFor(sampleId: string): ContextSignal | null {
   return parseFixture(rawFixtures[sampleId]);
 }
@@ -25,7 +31,8 @@ export function fixtureFor(sampleId: string): ContextSignal | null {
 /** What analyzePage needs from the sample store; injectable for tests. */
 export type SampleSource = {
   getSample: (id: string) => SamplePage | undefined;
+  sampleForUrl: (normalizedUrl: string) => SamplePage | undefined;
   fixtureFor: (id: string) => ContextSignal | null;
 };
 
-export const bundledSamples: SampleSource = { getSample, fixtureFor };
+export const bundledSamples: SampleSource = { getSample, sampleForUrl, fixtureFor };

@@ -65,7 +65,9 @@ Ordering used by filters: `low_risk < medium_risk < high_risk < blocked`;
 ```ts
 { sampleId: string } | { url: string } | { text: string; title?: string }  // exactly one; title max 300 chars
 ```
-`url` is accepted from Phase 3. Pasted text is limited to `app.json.maxTextChars`.
+Pasted text and extracted page text are limited to `app.json.maxTextChars`.
+A blocked or malformed URL returns BAD_INPUT; an unreachable, oversized, non-HTML
+or near-empty page returns FETCH_FAILED; too many live analyses return RATE_LIMITED.
 
 ## AnalyzeResponse (data of /api/analyze)
 ```ts
@@ -141,7 +143,8 @@ with no page context, suitability, exclusions and sensitivity cannot be.
 ```
 
 `taxonomy.json` has a `heuristic` block with the built-in classifier's tunables
-(see D-012); `app.json` has `maxTextChars`.
+(see D-012); `app.json` has `maxTextChars`, `fetch.allowedPorts`,
+`fetch.minExtractedWords` and `llm.maxOutputTokens` (D-013).
 
 Other config files (`app.json`, `taxonomy.json`, `experiment.json`) are validated
 by schemas in `src/core/configSchemas.ts`; their shape is defined by the committed

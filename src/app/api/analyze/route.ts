@@ -1,9 +1,10 @@
 import { AnalyzeRequestSchema, AnalyzeResponseSchema } from "@/core/contracts";
 import { fail, ok } from "@/lib/http";
 import { AnalyzeError, analyzePage } from "@/pipeline/analyzePage";
+import { clientIpFrom } from "@/pipeline/rateLimit";
 
-// No `runtime` export (D-008). maxDuration covers the Phase 3 worst case of a
-// 6 s fetch plus an 8 s LLM call (D-010).
+// No `runtime` export (D-008). maxDuration covers the worst case of a 6 s
+// fetch plus an 8 s LLM call (D-010).
 export const maxDuration = 20;
 
 export async function POST(request: Request): Promise<Response> {
@@ -17,12 +18,8 @@ export async function POST(request: Request): Promise<Response> {
   if (!parsed.success) {
     return fail("BAD_INPUT", "Send exactly one of: sampleId, url, or text (with an optional title)");
   }
-  const input = parsed.data;
-  if ("url" in input) {
-    return fail("BAD_INPUT", "Live URL analysis is not available yet. Pick a sample page or paste text.");
-  }
   try {
-    return ok(AnalyzeResponseSchema, await analyzePage(input));
+    return ok(AnalyzeResponseSchema, await analyzePage(parsed.data, undefined, clientIpFrom(request.headers)));
   } catch (err) {
     if (err instanceof AnalyzeError) return fail(err.code, err.message);
     console.error("analyze failed", err);

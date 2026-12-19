@@ -7,11 +7,17 @@
     "timeoutMs": 6000,
     "maxBytes": 2000000,
     "maxRedirects": 3,
-    "userAgent": "IntentLensBot/0.1 (case-study prototype; contact via repo)"
+    "userAgent": "IntentLensBot/0.1 (case-study prototype; contact via repo)",
+    "allowedPorts": [
+      80,
+      443
+    ],
+    "minExtractedWords": 80
   },
   "llm": {
     "timeoutMs": 8000,
-    "maxInputChars": 12000
+    "maxInputChars": 12000,
+    "maxOutputTokens": 4000
   },
   "rateLimit": {
     "windowSeconds": 600,

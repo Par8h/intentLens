@@ -32,8 +32,10 @@ export const AppConfigSchema = configObject({
     maxBytes: positiveInt,
     maxRedirects: z.number().int().min(0),
     userAgent: z.string().min(1),
+    allowedPorts: z.array(z.number().int().min(1).max(65535)).min(1),
+    minExtractedWords: z.number().int().min(1),
   }),
-  llm: configObject({ timeoutMs: positiveInt, maxInputChars: positiveInt }),
+  llm: configObject({ timeoutMs: positiveInt, maxInputChars: positiveInt, maxOutputTokens: positiveInt }),
   rateLimit: configObject({ windowSeconds: positiveInt, maxLiveAnalyses: positiveInt }),
   cache: configObject({
     maxEntries: positiveInt,

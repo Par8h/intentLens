@@ -1,4 +1,8 @@
 import { config } from "@/lib/config";
+import type { AnalyzeDeps } from "@/pipeline/analyzePage";
+import { MemoryLruStore } from "@/pipeline/cache";
+import { FixedWindowLimiter } from "@/pipeline/rateLimit";
+import { bundledSamples } from "@/pipeline/samples";
 import type { ClassifyContext, ClassifyInput } from "@/pipeline/classify/types";
 
 export { config };
@@ -23,5 +27,20 @@ export function textInput(text: string, title = "Test page", extra: Partial<Clas
     title,
     text,
     ...extra,
+  };
+}
+
+/** analyzePage deps with no network, no LLM and a generous rate limit unless overridden. */
+export function analyzeDeps(overrides: Partial<AnalyzeDeps> = {}): AnalyzeDeps {
+  const now = overrides.now ?? stepClock();
+  return {
+    config,
+    cache: new MemoryLruStore(50, now),
+    samples: bundledSamples,
+    now,
+    provider: null,
+    limiter: new FixedWindowLimiter(100, 600, now),
+    fetchHtml: () => Promise.reject(new Error("no network in tests")),
+    ...overrides,
   };
 }
