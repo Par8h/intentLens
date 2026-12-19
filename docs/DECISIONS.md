@@ -17,9 +17,15 @@ Format: ID, date, decision, why, alternatives considered.
   how to run and deploy, the three layers, and links to the docs.
 - Handover checks, 2026-12-20: the full demo script passed on the deployed URL
   with the Gemini key (including a live URL labelled by the LLM in about 3 s), in
-  a fresh tab at desktop size and at 375 px. The no-key run was done on a local
-  production build with `.env.local` removed: same figures, and a pasted URL
-  falls back to the built-in classifier with "no LLM provider configured".
+  a fresh tab at desktop size and at 375 px. The no-key run used a Vercel preview
+  deployment of the same commit from a throwaway branch (`no-key-check`, deleted
+  afterwards): the key is scoped to Production, so the preview reported
+  `llm: "off"` while production kept its key. Previews sit behind Vercel
+  Authentication, so the run went through a browser signed in to Vercel. Same
+  figures, banner shown, and a pasted URL fell back to the built-in classifier
+  with "AI tier not used: no LLM provider configured". This is the way to repeat
+  a no-key check without touching production. A local production build with
+  `.env.local` removed gave the same results.
 
 ## D-018 (2026-12-20) Phase 6 Overview, How it works, polish
 - The demo-mode banner is a client component that asks `/api/health` at runtime.

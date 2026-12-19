@@ -71,7 +71,7 @@ Rules for Claude Code:
 ## Phase 7: hardening and handover
 - [x] Error boundaries on every page; API errors shown as friendly messages
 - [x] README: what it is, live URL placeholder, how to run, how to deploy, architecture link
-- [ ] Run the full demo script on the deployed URL with no key and with a key (with a key: passed on the deployed URL; no key: passed on a local production build only, see D-019)
+- [x] Run the full demo script on the deployed URL with no key and with a key (with a key: production URL; no key: a Vercel preview deployment, which does not get the production-only key; see D-019)
 - [x] `docs/DECISIONS.md` and `CHANGELOG.md` up to date
 - [ ] Check: `npm run verify` passes; deployed URL works in a private browser window on desktop and phone (verify passes; desktop and 375 px emulation pass in a fresh tab; a real phone in a private window is still to do)
 
