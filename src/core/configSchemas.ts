@@ -171,6 +171,15 @@ export const AuctionConfigSchema = configObject({
   dealPriority: z.boolean(),
   tmaxMs: positiveInt,
   simulatedTimingsMs: configObject({ cacheLookup: z.number().min(0), auction: z.number().min(0) }),
+  domainFallback: configObject({
+    categoryId: z.string().min(1),
+    confidence: unit,
+    intentStage: IntentStageSchema,
+    suitability: SuitabilityTierSchema,
+    sentiment: SentimentSchema,
+    qualityScore: z.number().min(0).max(100),
+    ttlSeconds: positiveInt,
+  }),
   bidRequest: configObject({
     banner: configObject({ w: positiveInt, h: positiveInt }),
     devicetype: z.number().int().min(1),

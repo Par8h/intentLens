@@ -59,6 +59,9 @@ function crossCheck(c: Config): string[] {
   if (!ids.has(c.taxonomy.heuristic.fallbackCategoryId)) {
     problems.push(`taxonomy: heuristic.fallbackCategoryId "${c.taxonomy.heuristic.fallbackCategoryId}" is not a category id`);
   }
+  if (!ids.has(c.auction.domainFallback.categoryId)) {
+    problems.push(`auction: domainFallback.categoryId "${c.auction.domainFallback.categoryId}" is not a category id`);
+  }
   for (const s of c.taxonomy.sensitiveCategories) {
     if (!known(s)) problems.push(`taxonomy: sensitive category "${s}" is not a category`);
   }

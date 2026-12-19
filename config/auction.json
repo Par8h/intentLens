@@ -73,5 +73,15 @@
       "high": 70,
       "medium": 40
     }
+  },
+  "domainFallback": {
+    "_note": "Signal the auction uses for a URL with no cached or pre-computed signal (D-004): the first impression never waits for classification. Deliberately vague and cautious: low confidence, no intent, medium risk, so context-targeted brands with a low_risk limit stay out until the page is analyzed.",
+    "categoryId": "news.business",
+    "confidence": 0.1,
+    "intentStage": "none",
+    "suitability": "medium_risk",
+    "sentiment": "neutral",
+    "qualityScore": 40,
+    "ttlSeconds": 900
   }
 }

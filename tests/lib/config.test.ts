@@ -56,6 +56,12 @@ describe("invalid config fails loudly", () => {
     expect(() => parseConfig(raw)).toThrow(/fallbackCategoryId "general\.misc"/);
   });
 
+  it("rejects a domain fallback category missing from the taxonomy", () => {
+    const raw = cloneRaw();
+    ((raw.auction as Json).domainFallback as Json).categoryId = "general.misc";
+    expect(() => parseConfig(raw)).toThrow(/domainFallback\.categoryId "general\.misc"/);
+  });
+
   it("rejects a positive sentiment cut-off above 1", () => {
     const raw = cloneRaw();
     (((raw.taxonomy as Json).heuristic as Json).sentimentCutoffs as Json).positive = 1.5;

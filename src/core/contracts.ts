@@ -166,6 +166,40 @@ export const AuctionResultSchema = z.object({
 });
 export type AuctionResult = z.infer<typeof AuctionResultSchema>;
 
+// Body of POST /api/auction: exactly one way of naming the page, plus mode and
+// geo. `signal` is a client-held ContextSignal (D-010): serverless instances do
+// not share the in-memory cache, so the browser may send back what it analyzed.
+const auctionOptions = { mode: AuctionModeSchema, geo: iso3.optional() };
+export const AuctionRequestSchema = z.union([
+  z.strictObject({ sampleId: z.string().min(1), ...auctionOptions }),
+  z.strictObject({ url: z.string().min(1), ...auctionOptions }),
+  z.strictObject({ signal: ContextSignalSchema, ...auctionOptions }),
+]);
+export type AuctionRequest = z.infer<typeof AuctionRequestSchema>;
+
+export const SignalOriginSchema = z.enum(["fixture", "cache", "client", "domain_fallback"]);
+export type SignalOrigin = z.infer<typeof SignalOriginSchema>;
+
+export const AdCreativeSchema = z.object({
+  campaignId: z.string(),
+  advertiser: z.string(),
+  name: z.string(),
+  headline: z.string(),
+  body: z.string(),
+  cta: z.string(),
+});
+export type AdCreative = z.infer<typeof AdCreativeSchema>;
+
+export const AuctionResponseSchema = z.object({
+  bidRequest: BidRequestSchema,
+  result: AuctionResultSchema,
+  // Where the auction found the signal; it never classifies (D-004).
+  signalFrom: SignalOriginSchema,
+  signal: ContextSignalSchema,
+  winnerAd: AdCreativeSchema.nullable(),
+});
+export type AuctionResponse = z.infer<typeof AuctionResponseSchema>;
+
 export const DealRulesSchema = z.object({
   categories: z.array(z.string()),
   intentStages: z.array(IntentStageSchema),

@@ -3,6 +3,33 @@
 Add new decisions at the top. Never delete one; mark it superseded.
 Format: ID, date, decision, why, alternatives considered.
 
+## D-016 (2026-12-19) Phase 4 Analyzer and Auction screens
+- `/api/auction` takes exactly one of `sampleId`, `url` or a client-held
+  `signal`, plus `mode` and an optional ISO-3 `geo`. One mode per call; the
+  screen's "compare both" sends two requests in parallel. The response adds
+  `signalFrom` (where the signal came from), the signal itself and the winner's
+  creative, so the UI needs no campaign config of its own.
+- The domain fallback signal (D-004, D-010) lives in `auction.json`
+  `domainFallback`: `news.business` at confidence 0.1, intent `none`,
+  `medium_risk`, neutral, quality 40, TTL 900 s. Deliberately vague and
+  cautious, so brands with a `low_risk` limit stay off pages nobody has read.
+  The build checks that its category exists.
+- The auction path lives in `pipeline/pageAuction.ts`. It reads the same
+  instance-wide cache as the analyzer (`sharedSignalCache`) but never writes it,
+  never fetches and never classifies. A pasted URL that is unseen on this
+  instance gets the fallback even if another instance analyzed it, which is the
+  real-world behaviour and the reason the browser can send its own copy.
+- The browser keeps the last analyzed signal in `sessionStorage`; the Auction
+  screen offers it as "Last analyzed".
+- `tests/pipeline/demoAuction.test.ts` now goes through `runPageAuction`, so the
+  locked $4.77 / $0.98 figures cover the route's own path.
+- UI logic that can be tested in node (formatters, JSON line highlighting) sits
+  in plain `.ts` files under `src/components/`; no DOM test environment was added.
+- Under Cache Components, `useSearchParams` deep links (`/analyze?sample=`,
+  `/auction?sample=`, `/auction?page=last`) sit inside `<Suspense>`. Fetch results
+  are stored with the request they answer, so "busy" is derived rather than set
+  inside an effect (the React hooks lint rule forbids that).
+
 ## D-015 (2026-12-19) Committed fixtures now carry Gemini labels
 `npm run fixtures` was run with `gemini-3.5-flash-lite`. Against the samples'
 `expected` labels: tier1 7/8, intent 8/8, suitability 8/8 (heuristic: 8/8,

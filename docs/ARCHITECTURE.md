@@ -46,7 +46,7 @@ reads a ContextSignal that already exists.
 ├── scripts/generate-fixtures.ts
 ├── src/
 │   ├── app/                   # routes and pages only; thin
-│   ├── components/            # UI building blocks
+│   ├── components/            # UI: ui/ primitives, analyze/, auction/; pure helpers (format, jsonLines) are unit-tested
 │   ├── core/                  # pure domain logic
 │   ├── pipeline/              # I/O: fetch, extract, classify, cache
 │   │   ├── classify/{types,index,heuristic,llm,llmSchema,llmPrompt,fixture}.ts
@@ -78,7 +78,9 @@ reads a ContextSignal that already exists.
 | `pipeline/classify/*` | Classifier interface; fixture, heuristic, llm implementations; tier router (`index.ts`) | core, providers |
 | `pipeline/providers/*` | LlmProvider interface; Gemini (REST Interactions API), Anthropic (REST Messages API), mock; `providerFromEnv` | lib/env |
 | `pipeline/cache.ts` | in-memory LRU keyed by normalised URL, TTL by page type | core/url |
-| `pipeline/analyzePage.ts` | orchestrates cache -> fixture -> (fetch -> extract) -> classify -> cache | all of pipeline |
+| `pipeline/analyzePage.ts` | orchestrates cache -> fixture -> (fetch -> extract) -> classify -> cache; owns the instance-wide signal cache (`sharedSignalCache`) | all of pipeline |
+| `pipeline/pageAuction.ts` | auction path: client signal / fixture / cache read / domain fallback -> deal offers -> bid request -> auction. Never fetches, classifies or writes the cache | core, cache, samples |
+| `core/domainFallback.ts` | the cautious signal an unseen URL gets at bid time, from `auction.json` `domainFallback` | taxonomy |
 | `pipeline/samples.ts` | validated sample pages and fixtures from the generated registry | core/contracts |
 | `pipeline/rateLimit.ts` | fixed window per IP for live analyses (URL fetches, pasted text) | none |
 | `lib/config.ts` | load and validate `config/*.json` once, plus cross-file checks | zod, core/configSchemas, core/deals |
@@ -100,9 +102,11 @@ reads a ContextSignal that already exists.
 5. Validate with `ContextSignalSchema`, store in cache with TTL, return.
 
 **Auction (real-time world)**
-1. `/api/auction` receives `{ sampleId | url, mode, geo }`.
-2. Get the ContextSignal from cache/fixtures only. If missing, use a domain-level
-   fallback signal (mirrors "first impression never waits").
+1. `/api/auction` receives `{ sampleId | url | signal, mode, geo }` and calls
+   `pipeline/pageAuction.ts`.
+2. Get the ContextSignal from the client copy, fixtures or the shared cache only.
+   If missing, use the domain-level fallback signal from `auction.json`
+   (mirrors "first impression never waits").
 3. `dealOffersFor()` -> `buildBidRequest()` (floor and deals go in `imp`) ->
    `runAuction({ request, signal, campaigns, auction, mode })`, which reads the floor
    from the request as a real exchange would.
@@ -134,6 +138,7 @@ Tier 2 would run only for high-traffic or ambiguous pages.
 | Change auction rules | `core/auction.ts` + tests | pipeline, UI |
 | Change experiment assumptions | `config/experiment.json` | `core/experiment.ts` |
 | Add a page/screen | `src/app/<route>/page.tsx`, components, nav in `src/components/Nav.tsx` | core |
+| Change the domain fallback signal | `config/auction.json` `domainFallback` | `core/domainFallback.ts` |
 | Change look and feel | `src/components/`, `@theme` tokens in `src/app/globals.css` (Tailwind v4) | logic |
 | Change limits/timeouts/feature flags | `config/app.json` | code |
 

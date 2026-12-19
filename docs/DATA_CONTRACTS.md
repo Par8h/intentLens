@@ -116,6 +116,10 @@ correct id if one is stale (deal ids are hashes of their rules).
   dealPriority: boolean;
   tmaxMs: number;
   simulatedTimingsMs: { cacheLookup: number; auction: number };
+  domainFallback: {                // signal for a URL with no cached or pre-computed signal (D-016)
+    categoryId: string; confidence: number; intentStage: IntentStage;
+    suitability: SuitabilityTier; sentiment: Sentiment; qualityScore: number; ttlSeconds: number;
+  };
   bidRequest: { banner: { w: number; h: number }; devicetype: number; gdpr: 0 | 1;
                 qualityBuckets: { high: number; medium: number } };  // min quality score per bucket
 }
@@ -190,6 +194,29 @@ never models identity.
   timingsMs: { cacheLookup: number; auction: number };
 }
 ```
+
+## AuctionRequest (body of POST /api/auction)
+```ts
+({ sampleId: string } | { url: string } | { signal: ContextSignal })   // exactly one
+  & { mode: AuctionMode; geo?: string }                                  // geo: ISO-3, default app.defaultGeo
+```
+The route never fetches or classifies (D-004). `sampleId` reads the fixture;
+`url` reads the shared cache, then a sample's fixture, else builds the domain
+fallback signal; `signal` is a client-held ContextSignal from the analyzer
+(D-010). A non-http(s) URL returns BAD_INPUT; an unknown sample NOT_FOUND.
+
+## AuctionResponse (data of /api/auction)
+```ts
+{
+  bidRequest: BidRequest;
+  result: AuctionResult;
+  signalFrom: "fixture" | "cache" | "client" | "domain_fallback";
+  signal: ContextSignal;                 // the signal the auction read
+  winnerAd: { campaignId: string; advertiser: string; name: string;
+              headline: string; body: string; cta: string } | null;
+}
+```
+One mode per call; the Auction screen's "compare both" makes two calls.
 
 ## Deal
 ```ts

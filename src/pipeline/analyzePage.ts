@@ -44,13 +44,18 @@ const PASTED_TITLE = "Pasted text";
 let sharedCache: CacheStore | undefined;
 let sharedLimiter: FixedWindowLimiter | undefined;
 
+/** The instance-wide signal cache; the auction route reads the same store (D-004). */
+export function sharedSignalCache(): CacheStore {
+  sharedCache ??= new MemoryLruStore(appConfig.app.cache.maxEntries);
+  return sharedCache;
+}
+
 export function defaultDeps(): AnalyzeDeps {
   const { app } = appConfig;
-  sharedCache ??= new MemoryLruStore(app.cache.maxEntries);
   sharedLimiter ??= new FixedWindowLimiter(app.rateLimit.maxLiveAnalyses, app.rateLimit.windowSeconds);
   return {
     config: appConfig,
-    cache: sharedCache,
+    cache: sharedSignalCache(),
     samples: bundledSamples,
     now: Date.now,
     // Env is read per request so a key added in the host's settings applies after redeploy without code changes.
