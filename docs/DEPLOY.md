@@ -19,8 +19,10 @@ https://vercel.com/docs/plans/hobby before you start; they change over time.
 
 ### Turning on live AI labels (optional, free)
 1. Get a free Gemini API key in Google AI Studio (https://aistudio.google.com).
-2. In AI Studio, copy the exact ID of a current Flash or Flash-Lite model.
-   Model IDs change often; never rely on an ID from a tutorial.
+2. In AI Studio, copy the exact ID of a current Flash or Flash-Lite model
+   (`gemini-3.5-flash-lite` worked in December 2026; `gemini-2.5-flash` is closed
+   to new keys). Model IDs change often; never rely on an ID from a tutorial.
+   The app calls Google's Interactions API (D-014).
 3. In Vercel: Project > Settings > Environment Variables, add
    `LLM_PROVIDER=gemini`, `GEMINI_API_KEY=<key>`, `GEMINI_MODEL=<model id>`.
 4. Redeploy (Deployments > ... > Redeploy). `/api/health` should show `"llm": "configured"`.

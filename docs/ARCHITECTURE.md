@@ -76,7 +76,7 @@ reads a ContextSignal that already exists.
 | `pipeline/ssrf.ts` | blocklist of private, loopback, link-local/metadata, CGNAT, multicast and reserved ranges (IPv4, IPv6, mapped) | node:net |
 | `pipeline/extract.ts` | Readability main-text extraction (body-text fallback), title, language; too little text -> FETCH_FAILED | @mozilla/readability, linkedom |
 | `pipeline/classify/*` | Classifier interface; fixture, heuristic, llm implementations; tier router (`index.ts`) | core, providers |
-| `pipeline/providers/*` | LlmProvider interface; Gemini (REST), Anthropic (REST), mock; `providerFromEnv` | lib/env |
+| `pipeline/providers/*` | LlmProvider interface; Gemini (REST Interactions API), Anthropic (REST Messages API), mock; `providerFromEnv` | lib/env |
 | `pipeline/cache.ts` | in-memory LRU keyed by normalised URL, TTL by page type | core/url |
 | `pipeline/analyzePage.ts` | orchestrates cache -> fixture -> (fetch -> extract) -> classify -> cache | all of pipeline |
 | `pipeline/samples.ts` | validated sample pages and fixtures from the generated registry | core/contracts |

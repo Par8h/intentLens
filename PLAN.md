@@ -48,7 +48,7 @@ Rules for Claude Code:
 - [x] Router: heuristic first, LLM merge if enabled; text truncated to ~12k characters before sending
 - [x] `rateLimit.ts`: 10 live analyses per IP per 10 minutes (values in `app.json`); fixtures and cache hits are not limited
 - [x] `/api/analyze` accepts `url`
-- [ ] Check: with no key, a pasted URL returns a heuristic signal with `fallbackReason: "no LLM provider configured"`; with a key, `source: "llm"`
+- [x] Check: with no key, a pasted URL returns a heuristic signal with `fallbackReason: "no LLM provider configured"`; with a key, `source: "llm"`
 - [ ] Optional: user runs `npm run fixtures` with a key so committed fixtures carry LLM-quality labels
 
 ## Phase 4: Analyzer and Auction screens

@@ -3,6 +3,23 @@
 Add new decisions at the top. Never delete one; mark it superseded.
 Format: ID, date, decision, why, alternatives considered.
 
+## D-014 (2026-12-19) Gemini moves to the Interactions API
+Supersedes the Gemini part of D-013. During the keyed check, a newly created
+API key got an empty HTTP 404 from `models/{id}:generateContent` for every
+model, while `POST /v1beta/interactions` (header `Api-Revision: 2026-05-20`)
+worked. Google's text-generation docs now use only the Interactions API. The
+provider sends `model`, `input` (the prompt), `store: false`,
+`response_format: {type: "text", mime_type: "application/json", schema}` and
+`generation_config.max_output_tokens`. It reads the text from `steps[]` of type
+`model_output`, treats `status: "incomplete"` as truncated and any other status
+except `completed` as a refusal. Thought steps can come first and are skipped.
+- `gemini-2.5-flash` is "no longer available to new users"; Google suggests
+  `gemini-3.5-flash-lite`, which returned the full schema in about 1.6 s.
+- Provider error responses now add Google's or Anthropic's own
+  `error.message` (cut to 160 characters) to `fallbackReason`, so a retired
+  model or a rejected request explains itself.
+Alternative: keep `generateContent` (rejected: it fails for new keys).
+
 ## D-013 (2026-12-19) Phase 3 live URLs and the AI tier
 - `fetchPage` uses `node:http`/`node:https`, not global `fetch`, so the SSRF
   check runs inside the socket's own DNS lookup: the address checked is the

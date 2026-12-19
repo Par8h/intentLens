@@ -67,23 +67,48 @@ describe("anthropicProvider", () => {
 });
 
 describe("geminiProvider", () => {
-  it("sends generateContent with JSON output and keeps the key out of the URL", async () => {
-    const fn = stubFetch({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: '{"answer":' }, { text: '"ok"}' }] } }] });
+  it("sends an Interactions request with a JSON schema and keeps the key out of the URL", async () => {
+    const fn = stubFetch({
+      status: "completed",
+      steps: [
+        { type: "thought", signature: "x" },
+        { type: "model_output", content: [{ type: "text", text: '{"answer":' }, { type: "text", text: '"ok"}' }] },
+      ],
+    });
     const provider = geminiProvider("g-key", "models/gemini-test");
     expect(provider.model).toBe("gemini-test");
     expect(await provider.generateJson("hi", Schema, opts)).toEqual({ answer: "ok" });
     const [url, init] = fn.mock.calls[0];
-    expect(url).toBe("https://generativelanguage.googleapis.com/v1beta/models/gemini-test:generateContent");
+    expect(url).toBe("https://generativelanguage.googleapis.com/v1beta/interactions");
     expect(url).not.toContain("g-key");
-    expect((init?.headers as Record<string, string>)["x-goog-api-key"]).toBe("g-key");
-    expect(JSON.parse(String(init?.body)).generationConfig.responseMimeType).toBe("application/json");
+    const headers = init?.headers as Record<string, string>;
+    expect(headers["x-goog-api-key"]).toBe("g-key");
+    expect(headers["Api-Revision"]).toBe("2026-05-20");
+    expect(JSON.parse(String(init?.body))).toEqual({
+      model: "gemini-test",
+      input: "hi",
+      store: false,
+      response_format: { type: "text", mime_type: "application/json", schema: { type: "object" } },
+      generation_config: { max_output_tokens: 500 },
+    });
   });
 
-  it("treats a missing candidate or a safety stop as refused", async () => {
-    stubFetch({ candidates: [] });
-    await expect(geminiProvider("k", "m").generateJson("hi", Schema, opts)).rejects.toMatchObject({ kind: "refused" });
-    stubFetch({ candidates: [{ finishReason: "SAFETY" }] });
-    await expect(geminiProvider("k", "m").generateJson("hi", Schema, opts)).rejects.toMatchObject({ kind: "refused" });
+  it.each([
+    [{ status: "incomplete", steps: [] }, "truncated"],
+    [{ status: "failed", errors: [{ message: "blocked" }] }, "refused"],
+    [{ status: "completed", steps: [{ type: "thought" }] }, "bad_shape"],
+    [{ status: "completed", steps: [{ type: "model_output", content: [{ type: "text", text: "nope" }] }] }, "bad_json"],
+  ])("maps unusable answers to LlmError kinds (%#)", async (body, kind) => {
+    stubFetch(body);
+    await expect(geminiProvider("k", "m").generateJson("hi", Schema, opts)).rejects.toMatchObject({ kind });
+  });
+
+  it("puts the provider's error message in the failure, e.g. a retired model", async () => {
+    stubFetch({ error: { message: "This model is no longer available to new users.", code: "not_found" } }, 404);
+    await expect(geminiProvider("k", "old-model").generateJson("hi", Schema, opts)).rejects.toMatchObject({
+      kind: "http",
+      message: "provider returned HTTP 404: This model is no longer available to new users.",
+    });
   });
 });
 
