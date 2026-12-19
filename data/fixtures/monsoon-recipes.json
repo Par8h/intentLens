@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "url": "https://example-homekitchen.com/recipes/monsoon-comfort-food-ideas",
+  "normalizedUrl": "https://example-homekitchen.com/recipes/monsoon-comfort-food-ideas",
+  "domain": "example-homekitchen.com",
+  "title": "Rainy day comfort: five monsoon recipes to cook this weekend",
+  "language": "en",
+  "summary": "Nothing matches the sound of rain on the window and something sizzling in the kitchen.",
+  "categories": [
+    {
+      "id": "food.recipes",
+      "name": "Recipes",
+      "tier1": "food",
+      "confidence": 0.97
+    }
+  ],
+  "keywords": [
+    "cook",
+    "recipe",
+    "chutney",
+    "fry",
+    "ingredients",
+    "pakora",
+    "simmer",
+    "tablespoon",
+    "chilli",
+    "water",
+    "add",
+    "bread"
+  ],
+  "entities": [],
+  "sentiment": "positive",
+  "sentimentScore": 0.33,
+  "intent": {
+    "stage": "inspiration",
+    "confidence": 0.83,
+    "rationale": "Strongest cues are inspiration: \"cosy\", \"comfort\" (5 of 6 cue hits)."
+  },
+  "suitability": {
+    "tier": "low_risk",
+    "flags": [],
+    "rationale": "No risk terms found."
+  },
+  "sensitive": {
+    "isSensitive": false,
+    "categories": []
+  },
+  "quality": {
+    "score": 90,
+    "signals": [
+      "235 words",
+      "7 paragraphs",
+      "section headings or labels"
+    ]
+  },
+  "source": "fixture",
+  "model": "heuristic",
+  "processedAt": "2026-12-19T14:31:37.091Z",
+  "latencyMs": 0,
+  "ttlSeconds": 604800
+}

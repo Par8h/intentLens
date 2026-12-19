@@ -61,6 +61,12 @@ Ordering used by filters: `low_risk < medium_risk < high_risk < blocked`;
 }
 ```
 
+## AnalyzeRequest (body of POST /api/analyze)
+```ts
+{ sampleId: string } | { url: string } | { text: string; title?: string }  // exactly one; title max 300 chars
+```
+`url` is accepted from Phase 3. Pasted text is limited to `app.json.maxTextChars`.
+
 ## AnalyzeResponse (data of /api/analyze)
 ```ts
 { signal: ContextSignal; cache: "hit" | "miss"; latencyMs: number }
@@ -133,6 +139,9 @@ with no page context, suitability, exclusions and sensitivity cannot be.
   seedDeals: { name: string; rules: DealRules }[];
 }
 ```
+
+`taxonomy.json` has a `heuristic` block with the built-in classifier's tunables
+(see D-012); `app.json` has `maxTextChars`.
 
 Other config files (`app.json`, `taxonomy.json`, `experiment.json`) are validated
 by schemas in `src/core/configSchemas.ts`; their shape is defined by the committed

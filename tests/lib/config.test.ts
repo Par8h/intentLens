@@ -50,6 +50,18 @@ describe("invalid config fails loudly", () => {
     expect(() => parseConfig(raw)).toThrow(/unknown category "travel\.cruises"/);
   });
 
+  it("rejects a heuristic fallback category missing from the taxonomy", () => {
+    const raw = cloneRaw();
+    ((raw.taxonomy as Json).heuristic as Json).fallbackCategoryId = "general.misc";
+    expect(() => parseConfig(raw)).toThrow(/fallbackCategoryId "general\.misc"/);
+  });
+
+  it("rejects a positive sentiment cut-off above 1", () => {
+    const raw = cloneRaw();
+    (((raw.taxonomy as Json).heuristic as Json).sentimentCutoffs as Json).positive = 1.5;
+    expect(() => parseConfig(raw)).toThrow(/taxonomy\.json/);
+  });
+
   it("rejects duplicate campaign ids", () => {
     const raw = cloneRaw();
     const campaigns = (raw.campaigns as { campaigns: Json[] }).campaigns;

@@ -80,6 +80,15 @@ export const ContextSignalSchema = z.object({
 });
 export type ContextSignal = z.infer<typeof ContextSignalSchema>;
 
+// Body of POST /api/analyze: exactly one way of naming the page. `url` is part
+// of the contract now; the route accepts it from Phase 3 (live fetching).
+export const AnalyzeRequestSchema = z.union([
+  z.strictObject({ sampleId: z.string().min(1) }),
+  z.strictObject({ url: z.string().min(1) }),
+  z.strictObject({ text: z.string(), title: z.string().max(300).optional() }),
+]);
+export type AnalyzeRequest = z.infer<typeof AnalyzeRequestSchema>;
+
 export const AnalyzeResponseSchema = z.object({
   signal: ContextSignalSchema,
   cache: z.enum(["hit", "miss"]),

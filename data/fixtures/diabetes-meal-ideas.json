@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "url": "https://example-wellnessjournal.com/living-well/type-2-diabetes-meal-ideas",
+  "normalizedUrl": "https://example-wellnessjournal.com/living-well/type-2-diabetes-meal-ideas",
+  "domain": "example-wellnessjournal.com",
+  "title": "Living with type 2 diabetes: simple everyday meal ideas",
+  "language": "en",
+  "summary": "A type 2 diabetes diagnosis often comes with a long list of foods to avoid, which can make everyday cooking feel like a test.",
+  "categories": [
+    {
+      "id": "health.conditions",
+      "name": "Medical conditions",
+      "tier1": "health",
+      "confidence": 0.95
+    }
+  ],
+  "keywords": [
+    "diabetes",
+    "blood sugar",
+    "diagnosis",
+    "doctor",
+    "insulin",
+    "medication",
+    "blood",
+    "changes",
+    "everyday",
+    "fish",
+    "ideas",
+    "keep"
+  ],
+  "entities": [],
+  "sentiment": "positive",
+  "sentimentScore": 0.33,
+  "intent": {
+    "stage": "inspiration",
+    "confidence": 0.83,
+    "rationale": "Strongest cues are inspiration: \"ideas\" (4 of 4 cue hits)."
+  },
+  "suitability": {
+    "tier": "low_risk",
+    "flags": [],
+    "rationale": "No risk terms found."
+  },
+  "sensitive": {
+    "isSensitive": true,
+    "categories": [
+      "health.conditions"
+    ]
+  },
+  "quality": {
+    "score": 80,
+    "signals": [
+      "234 words",
+      "5 paragraphs"
+    ]
+  },
+  "source": "fixture",
+  "model": "heuristic",
+  "processedAt": "2026-12-19T14:31:29.781Z",
+  "latencyMs": 1,
+  "ttlSeconds": 86400
+}

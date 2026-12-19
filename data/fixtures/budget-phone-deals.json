@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "url": "https://example-gadgetbay.in/deals/best-phones-under-20000-sale",
+  "normalizedUrl": "https://example-gadgetbay.in/deals/best-phones-under-20000-sale",
+  "domain": "example-gadgetbay.in",
+  "title": "Best phones under Rs 20,000 in this week's sale: our top picks",
+  "language": "en",
+  "summary": "This week's year-end sale has pushed several strong smartphones below Rs 20,000, and some of the discounts end on Sunday.",
+  "categories": [
+    {
+      "id": "technology.phones",
+      "name": "Smartphones",
+      "tier1": "technology",
+      "confidence": 0.8
+    }
+  ],
+  "keywords": [
+    "phone",
+    "camera",
+    "5g",
+    "battery life",
+    "display",
+    "processor",
+    "smartphone",
+    "best",
+    "price",
+    "sale",
+    "battery",
+    "below"
+  ],
+  "entities": [],
+  "sentiment": "positive",
+  "sentimentScore": 0.75,
+  "intent": {
+    "stage": "purchase_ready",
+    "confidence": 0.75,
+    "rationale": "Strongest cues are purchase ready: \"discount\", \"deal\", \"sale\" (8 of 16 cue hits)."
+  },
+  "suitability": {
+    "tier": "low_risk",
+    "flags": [],
+    "rationale": "No risk terms found."
+  },
+  "sensitive": {
+    "isSensitive": false,
+    "categories": []
+  },
+  "quality": {
+    "score": 90,
+    "signals": [
+      "229 words",
+      "6 paragraphs",
+      "section headings or labels"
+    ]
+  },
+  "source": "fixture",
+  "model": "heuristic",
+  "processedAt": "2026-12-19T14:31:37.086Z",
+  "latencyMs": 1,
+  "ttlSeconds": 86400
+}

@@ -42,6 +42,7 @@ export const AppConfigSchema = configObject({
       .refine((r) => "default" in r, "ttlSecondsBySection needs a \"default\" entry"),
   }),
   lowConfidenceThreshold: unit,
+  maxTextChars: positiveInt,
 });
 export type AppConfig = z.infer<typeof AppConfigSchema>;
 
@@ -72,10 +73,31 @@ export const TaxonomyConfigSchema = configObject({
     }),
   ),
   qualityRules: configObject({
+    baseScore: z.number().min(0).max(100),
+    lengthPoints: z.number().min(0).max(100),
     minWordsForFull: positiveInt,
     headingBonus: z.number().min(0),
     listBonus: z.number().min(0),
     shortPenalty: z.number().min(0),
+  }),
+  heuristic: configObject({
+    titleWeight: z.number().min(1),
+    maxCategories: z.number().int().min(1).max(3),
+    minCategoryShare: unit,
+    shareWeight: unit,
+    categorySaturationHits: z.number().positive(),
+    fallbackCategoryId: z.string().min(1),
+    fallbackConfidence: unit,
+    minIntentHits: z.number().int().min(1),
+    intentSaturationHits: z.number().positive(),
+    intentStageWeights: z.record(cueStages, z.number().positive()),
+    sentimentSmoothing: z.number().min(0),
+    sentimentCutoffs: configObject({ positive: z.number().min(0).max(1), negative: z.number().min(-1).max(0) }),
+    maxKeywords: z.number().int().min(1).max(12),
+    maxEntities: z.number().int().min(0),
+    summaryMaxChars: z.number().int().min(40),
+    placePrepositions: z.array(z.string().min(1)),
+    stopwords: z.array(z.string().min(1)),
   }),
 });
 export type TaxonomyConfig = z.infer<typeof TaxonomyConfigSchema>;

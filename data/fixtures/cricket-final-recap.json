@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "url": "https://example-sportsdesk.com/cricket/t20-final-recap",
+  "normalizedUrl": "https://example-sportsdesk.com/cricket/t20-final-recap",
+  "domain": "example-sportsdesk.com",
+  "title": "Thrilling last-over win seals the T20 final",
+  "language": "en",
+  "summary": "It came down to the final over, and the young left-arm bowler held his nerve.",
+  "categories": [
+    {
+      "id": "sports.cricket",
+      "name": "Cricket",
+      "tier1": "sports",
+      "confidence": 1
+    }
+  ],
+  "keywords": [
+    "over",
+    "final",
+    "t20",
+    "wicket",
+    "innings",
+    "batter",
+    "bowler",
+    "wickets",
+    "win",
+    "balls",
+    "captain",
+    "home"
+  ],
+  "entities": [],
+  "sentiment": "positive",
+  "sentimentScore": 0.71,
+  "intent": {
+    "stage": "none",
+    "confidence": 1,
+    "rationale": "No research, comparison or buying cues found."
+  },
+  "suitability": {
+    "tier": "low_risk",
+    "flags": [],
+    "rationale": "No risk terms found."
+  },
+  "sensitive": {
+    "isSensitive": false,
+    "categories": []
+  },
+  "quality": {
+    "score": 80,
+    "signals": [
+      "236 words",
+      "5 paragraphs"
+    ]
+  },
+  "source": "fixture",
+  "model": "heuristic",
+  "processedAt": "2026-12-19T14:31:37.087Z",
+  "latencyMs": 1,
+  "ttlSeconds": 1800
+}

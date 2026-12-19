@@ -1,0 +1,31 @@
+import { SamplePageSchema, type ContextSignal, type SamplePage } from "@/core/contracts";
+import { parseFixture } from "./classify/fixture";
+import { rawFixtures, rawSamplePages } from "./generated/registry";
+
+// Data is bundled through a generated module of static imports rather than read
+// from disk at runtime, so a serverless bundle can never miss the files (D-012).
+// Validated at module load: a bad sample page fails the build.
+export const samplePages: SamplePage[] = rawSamplePages.map((raw) => {
+  const parsed = SamplePageSchema.safeParse(raw);
+  if (!parsed.success) {
+    const id = (raw as { id?: unknown })?.id ?? "unknown";
+    throw new Error(`Invalid sample page "${String(id)}": ${parsed.error.message}`);
+  }
+  return parsed.data;
+});
+
+export function getSample(id: string): SamplePage | undefined {
+  return samplePages.find((s) => s.id === id);
+}
+
+export function fixtureFor(sampleId: string): ContextSignal | null {
+  return parseFixture(rawFixtures[sampleId]);
+}
+
+/** What analyzePage needs from the sample store; injectable for tests. */
+export type SampleSource = {
+  getSample: (id: string) => SamplePage | undefined;
+  fixtureFor: (id: string) => ContextSignal | null;
+};
+
+export const bundledSamples: SampleSource = { getSample, fixtureFor };

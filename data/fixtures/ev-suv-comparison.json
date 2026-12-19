@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "url": "https://example-autodesk.in/reviews/electric-suv-comparison-2026",
+  "normalizedUrl": "https://example-autodesk.in/reviews/electric-suv-comparison-2026",
+  "domain": "example-autodesk.in",
+  "title": "Electric SUV comparison: which family EV gives the best real-world range?",
+  "language": "en",
+  "summary": "Electric SUVs are now the fastest-growing part of the family car market, but claimed range and real-world range are rarely the same thing.",
+  "categories": [
+    {
+      "id": "autos.ev",
+      "name": "Electric vehicles",
+      "tier1": "autos",
+      "confidence": 0.85
+    },
+    {
+      "id": "autos.buying",
+      "name": "Car buying",
+      "tier1": "autos",
+      "confidence": 0.57
+    }
+  ],
+  "keywords": [
+    "range",
+    "electric",
+    "battery",
+    "charging",
+    "ev",
+    "kwh",
+    "fast charger",
+    "suv",
+    "ex-showroom",
+    "test drive",
+    "variant",
+    "bengaluru"
+  ],
+  "entities": [
+    {
+      "name": "Bengaluru",
+      "type": "place"
+    },
+    {
+      "name": "Mysuru",
+      "type": "place"
+    }
+  ],
+  "sentiment": "positive",
+  "sentimentScore": 0.6,
+  "intent": {
+    "stage": "comparison",
+    "confidence": 0.96,
+    "rationale": "Strongest cues are comparison: \"comparison\", \"best\", \"review\", \"which one\" (11 of 12 cue hits)."
+  },
+  "suitability": {
+    "tier": "low_risk",
+    "flags": [],
+    "rationale": "No risk terms found."
+  },
+  "sensitive": {
+    "isSensitive": false,
+    "categories": []
+  },
+  "quality": {
+    "score": 80,
+    "signals": [
+      "259 words",
+      "5 paragraphs"
+    ]
+  },
+  "source": "fixture",
+  "model": "heuristic",
+  "processedAt": "2026-12-19T14:31:37.089Z",
+  "latencyMs": 0,
+  "ttlSeconds": 86400
+}

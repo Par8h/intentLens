@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "url": "https://example-travelnotes.com/goa/beach-stays-december-compared?utm_source=newsletter",
+  "normalizedUrl": "https://example-travelnotes.com/goa/beach-stays-december-compared",
+  "domain": "example-travelnotes.com",
+  "title": "12 Goa beach stays for December, compared on price and quiet",
+  "language": "en",
+  "summary": "December is the busiest month on the Goa coast, so the stay you pick decides whether your trip feels calm or crowded.",
+  "categories": [
+    {
+      "id": "travel.hotels",
+      "name": "Hotels and stays",
+      "tier1": "travel",
+      "confidence": 0.87
+    }
+  ],
+  "keywords": [
+    "stay",
+    "room",
+    "villa",
+    "beachfront",
+    "booking",
+    "boutique",
+    "check-in",
+    "homestay",
+    "hotel",
+    "goa",
+    "night",
+    "agonda"
+  ],
+  "entities": [
+    {
+      "name": "Agonda",
+      "type": "place"
+    },
+    {
+      "name": "Palolem",
+      "type": "other"
+    },
+    {
+      "name": "Morjim",
+      "type": "other"
+    },
+    {
+      "name": "Assagao",
+      "type": "place"
+    },
+    {
+      "name": "Goa",
+      "type": "other"
+    },
+    {
+      "name": "South Goa",
+      "type": "other"
+    },
+    {
+      "name": "Portuguese",
+      "type": "other"
+    }
+  ],
+  "sentiment": "positive",
+  "sentimentScore": 0.75,
+  "intent": {
+    "stage": "comparison",
+    "confidence": 0.95,
+    "rationale": "Strongest cues are comparison: \"compared\", \"best\", \"which one\", \"shortlist\" (9 of 10 cue hits)."
+  },
+  "suitability": {
+    "tier": "low_risk",
+    "flags": [],
+    "rationale": "No risk terms found."
+  },
+  "sensitive": {
+    "isSensitive": false,
+    "categories": []
+  },
+  "quality": {
+    "score": 80,
+    "signals": [
+      "281 words",
+      "5 paragraphs"
+    ]
+  },
+  "source": "fixture",
+  "model": "heuristic",
+  "processedAt": "2026-12-19T14:31:37.090Z",
+  "latencyMs": 0,
+  "ttlSeconds": 86400
+}

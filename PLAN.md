@@ -32,13 +32,13 @@ Rules for Claude Code:
 - [x] Check: `npm test` shows all core tests passing; coverage of `src/core` above 85%
 
 ## Phase 2: pipeline without AI
-- [ ] Load `data/sample-pages/*.json` (validated)
-- [ ] `classify/heuristic.ts`: categories from keyword hits, intent from cue phrases, sentiment from a small lexicon, suitability from risk terms with context (e.g. "crash" in a sports or finance context is not a safety risk), sensitive flags, quality from length/structure. All lists in `config/taxonomy.json`
-- [ ] `classify/fixture.ts` and `cache.ts` (LRU, TTL by section from `app.json`)
-- [ ] `analyzePage.ts` orchestrator + `/api/analyze` for `sampleId` and `text`
-- [ ] `scripts/generate-fixtures.ts` + `npm run fixtures` writes `data/fixtures/<id>.json`
-- [ ] Heuristic evaluation test: on the 8 sample pages, tier1 category matches `expected` on at least 6 and suitability on at least 6
-- [ ] Check: verify passes; fixtures committed
+- [x] Load `data/sample-pages/*.json` (validated)
+- [x] `classify/heuristic.ts`: categories from keyword hits, intent from cue phrases, sentiment from a small lexicon, suitability from risk terms with context (e.g. "crash" in a sports or finance context is not a safety risk), sensitive flags, quality from length/structure. All lists in `config/taxonomy.json`
+- [x] `classify/fixture.ts` and `cache.ts` (LRU, TTL by section from `app.json`)
+- [x] `analyzePage.ts` orchestrator + `/api/analyze` for `sampleId` and `text`
+- [x] `scripts/generate-fixtures.ts` + `npm run fixtures` writes `data/fixtures/<id>.json`
+- [x] Heuristic evaluation test: on the 8 sample pages, tier1 category matches `expected` on at least 6 and suitability on at least 6
+- [x] Check: verify passes; fixtures committed
 
 ## Phase 3: live URLs and the AI tier
 - [ ] `fetchPage.ts`: http/https only; resolve DNS and block private, loopback, link-local and metadata IPs; 6 s timeout; 2 MB cap; follow at most 3 redirects re-checking each; realistic User-Agent naming the project. Tests for blocked cases

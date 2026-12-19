@@ -50,6 +50,8 @@ reads a ContextSignal that already exists.
 │   ├── core/                  # pure domain logic
 │   ├── pipeline/              # I/O: fetch, extract, classify, cache
 │   │   ├── classify/{types,index,heuristic,llm,fixture}.ts
+│   │   ├── classify/rules/        # heuristic parts: categories, intent, sentiment, suitability, quality, extractors
+│   │   ├── generated/registry.ts  # static imports of samples + fixtures, written by `npm run fixtures`
 │   │   └── providers/{types,gemini,anthropic,mock}.ts
 │   └── lib/                   # config loader, env, random, http helpers
 └── tests/{core,pipeline}/
@@ -74,7 +76,8 @@ reads a ContextSignal that already exists.
 | `pipeline/classify/*` | Classifier interface; fixture, heuristic, llm implementations; tier router | core, providers |
 | `pipeline/providers/*` | LlmProvider interface; Gemini (REST), Anthropic (REST), mock | lib/env |
 | `pipeline/cache.ts` | in-memory LRU keyed by normalised URL, TTL by page type | core/url |
-| `pipeline/analyzePage.ts` | orchestrates cache -> fetch -> extract -> classify -> cache | all of pipeline |
+| `pipeline/analyzePage.ts` | orchestrates cache -> fixture -> (fetch -> extract) -> classify -> cache | all of pipeline |
+| `pipeline/samples.ts` | validated sample pages and fixtures from the generated registry | core/contracts |
 | `pipeline/rateLimit.ts` | token bucket per IP for /api/analyze live calls | none |
 | `lib/config.ts` | load and validate `config/*.json` once, plus cross-file checks | zod, core/configSchemas, core/deals |
 | `lib/http.ts` | `{ ok, data }` / `{ ok: false, error }` envelope helpers with output validation | zod |
@@ -120,7 +123,8 @@ Tier 2 would run only for high-traffic or ambiguous pages.
 | Add or edit a seed deal | `config/deals.json`, then the campaign's `dealIds` (the build prints the new id) | code |
 | Change floors, bid modifiers, relevance weights or sub-scores | `config/auction.json` | `core/auction.ts` |
 | Add a category, keyword list or intent cue | `config/taxonomy.json`, then `npm run fixtures` | classifiers |
-| Add a sample page | `data/sample-pages/`, then `npm run fixtures` | code |
+| Add a sample page | `data/sample-pages/`, then `npm run fixtures` (also rewrites `src/pipeline/generated/registry.ts`) | code |
+| Tune the built-in classifier | `taxonomy.json` `heuristic` block, then `npm run fixtures` | `pipeline/classify/rules/*` |
 | Change the LLM prompt or output fields | `pipeline/classify/llm.ts` + `core/contracts.ts` + `docs/DATA_CONTRACTS.md` | callers |
 | Add an LLM provider | new file in `pipeline/providers/`, register in `providers/index.ts` | classifiers, routes |
 | Add a new signal (e.g. "urgency") | contracts -> heuristic -> llm prompt -> targeting weight in `auction.json` -> UI card | auction flow |

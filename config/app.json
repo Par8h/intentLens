@@ -27,5 +27,6 @@
       "travel": 86400
     }
   },
-  "lowConfidenceThreshold": 0.45
+  "lowConfidenceThreshold": 0.45,
+  "maxTextChars": 50000
 }

@@ -3,6 +3,41 @@
 Add new decisions at the top. Never delete one; mark it superseded.
 Format: ID, date, decision, why, alternatives considered.
 
+## D-012 (2026-12-19) Phase 2 pipeline choices
+- Sample pages and fixtures reach the app through a generated module of static
+  JSON imports (`src/pipeline/generated/registry.ts`, written by `npm run
+  fixtures`), not a runtime `fs` read. A serverless bundle then cannot miss the
+  files. Adding a sample is still data only: add the JSON, run `npm run fixtures`.
+  A test fails if the registry and `data/sample-pages/` drift apart.
+- Heuristic tunables live in a new `taxonomy.json` `heuristic` block (title
+  weight, category share and saturation, fallback category, intent minimum hits
+  and stage weights, sentiment smoothing and cut-offs, keyword/entity limits,
+  stopwords, place prepositions) plus `qualityRules.baseScore`/`lengthPoints`.
+  `app.json` gains `maxTextChars` for pasted text.
+- Category confidence = `shareWeight` x share of all keyword hits + (1 -
+  `shareWeight`) x min(1, hits / `categorySaturationHits`). Share alone would
+  make one stray hit look certain; hits alone would ignore competing topics.
+- Text with no keyword hits gets `fallbackCategoryId` (`news.business`) at
+  `fallbackConfidence` 0.1. That is below `lowConfidenceThreshold`, so the page
+  is also raised one suitability tier and the UI shows how weak the label is.
+  Alternative: reject such text with BAD_INPUT (rejected: unhelpful for a demo).
+- Risk-term exemptions use the page's top tier1. Sensitivity never changes the
+  suitability tier: a diabetes meal page is sensitive (no personalised targeting)
+  yet safe for brands.
+- Entities are capitalised phrases that do not start a sentence; one after a
+  place preposition ("in Hyderabad") is typed `place`, the rest `other`.
+- Fixtures are stored as `source: "fixture"`, `model: "heuristic"` (D-010). The
+  script keeps a fixture file untouched when only `processedAt`/`latencyMs` would
+  change, so reruns leave no diff. A test fails if a heuristic fixture no longer
+  matches the current heuristic.
+- A fixture hit is reported as `cache: "hit"` (tier 0). An invalid or outdated
+  fixture falls back to the heuristic with `cache: "miss"`.
+- `POST /api/analyze` takes `AnalyzeRequestSchema` (added to contracts): exactly
+  one of `sampleId`, `url` or `text` (+ optional `title`). `url` returns BAD_INPUT
+  until Phase 3. `export const maxDuration = 20` builds under Cache Components.
+- Heuristic result on the 8 samples: tier1 8/8, suitability 8/8, intent 7/8 (the
+  diabetes page reads as inspiration because "ideas" is in its title).
+
 ## D-011 (2026-12-19) Phase 1 core choices
 - Config schemas live in `src/core/configSchemas.ts`, not `src/lib`, because core
   functions take config as typed arguments and core must not import app plumbing.

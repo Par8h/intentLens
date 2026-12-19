@@ -2,6 +2,7 @@
 
 One line per change, newest first. Format: `YYYY-MM-DD  phase/area  what changed`.
 
+- 2026-12-19  phase 2  Pipeline without AI: heuristic classifier (config-driven rules), fixtures + static registry (`npm run fixtures`), LRU cache with TTL by section, analyzePage orchestrator, POST /api/analyze for sampleId and text; heuristic eval 8/8 tier1, 8/8 suitability; D-012.
 - 2026-12-19  phase 1  Core domain: contracts, url, text, taxonomy, targeting, auction (floors, deal priority, control mode), bid request (snapshot), deals (seed deal IL-F9EDE820), seeded experiment with Wilson CIs and z-test verdict; config/deals.json; 125 tests, 100% line coverage of src/core; D-011.
 - 2026-12-19  phase 0  Vercel deploy confirmed at https://intent-lens-hazel.vercel.app/.
 - 2026-12-19  phase 0  Next.js 16.5 skeleton: env and config loaders (zod, build fails on bad config), /api/health, nav with six placeholder pages, footer, vitest; decisions D-008 to D-010.

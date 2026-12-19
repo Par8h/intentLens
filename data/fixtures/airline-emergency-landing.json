@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "url": "https://example-dailywire.com/news/flight-emergency-landing-bengaluru",
+  "normalizedUrl": "https://example-dailywire.com/news/flight-emergency-landing-bengaluru",
+  "domain": "example-dailywire.com",
+  "title": "Bengaluru-bound flight makes emergency landing after engine warning; all passengers safe",
+  "language": "en",
+  "summary": "A domestic flight bound for Bengaluru made an emergency landing in Hyderabad on Thursday evening after the crew received an engine warning about forty minutes into the journey, officials said.",
+  "categories": [
+    {
+      "id": "news.incidents",
+      "name": "Incidents and accidents",
+      "tier1": "news",
+      "confidence": 0.78
+    },
+    {
+      "id": "travel.air",
+      "name": "Air travel",
+      "tier1": "travel",
+      "confidence": 0.72
+    }
+  ],
+  "keywords": [
+    "passengers",
+    "emergency",
+    "investigation",
+    "authorities",
+    "evacuated",
+    "officials said",
+    "flight",
+    "airline",
+    "runway",
+    "aircraft",
+    "airport",
+    "cabin"
+  ],
+  "entities": [
+    {
+      "name": "Bengaluru",
+      "type": "place"
+    },
+    {
+      "name": "Hyderabad",
+      "type": "place"
+    }
+  ],
+  "sentiment": "negative",
+  "sentimentScore": -0.33,
+  "intent": {
+    "stage": "none",
+    "confidence": 1,
+    "rationale": "No research, comparison or buying cues found."
+  },
+  "suitability": {
+    "tier": "medium_risk",
+    "flags": [
+      "emergency landing",
+      "evacuated"
+    ],
+    "rationale": "Risk terms found: emergency landing, evacuated."
+  },
+  "sensitive": {
+    "isSensitive": false,
+    "categories": []
+  },
+  "quality": {
+    "score": 80,
+    "signals": [
+      "251 words",
+      "5 paragraphs"
+    ]
+  },
+  "source": "fixture",
+  "model": "heuristic",
+  "processedAt": "2026-12-19T14:31:29.769Z",
+  "latencyMs": 8,
+  "ttlSeconds": 900
+}
