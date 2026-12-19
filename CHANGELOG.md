@@ -2,6 +2,7 @@
 
 One line per change, newest first. Format: `YYYY-MM-DD  phase/area  what changed`.
 
+- 2026-12-20  deals  "Describe the audience" in the deal builder: POST /api/brief turns a plain-language brief into deal rules (LLM limited to taxonomy and geo ids, built-in parser in core/briefRules.ts with no key or on any failure), notes per choice and a source badge; tunables in deals.json `brief`; D-021.
 - 2026-12-20  backlog  Post-phase-7 backlog: "Find pages like this one" in the deal builder (TF-IDF + category cosine, tunables in deals.json `similarity`); POST /api/compare and a built-in vs AI labels card on the Analyzer (sample pages compare against their LLM fixture with no key); POST /api/export and "Download run (JSON)" (signal, contextual and control auctions, simulated experiment); optional Upstash Redis label cache behind `CacheStore` (memory in front, failures are misses, /api/health reports `cache`); D-020.
 - 2026-12-20  phase 7  Owner confirmed the deployed URL on a real phone in a private window; all Phase 7 checks pass.
 - 2026-12-20  phase 7  Error boundary at the root, global-error and not-found pages; postJson explains platform timeouts and gateway errors by status; README rewritten; full demo passed on the deployed URL with the key (desktop and 375 px) and with no key on a Vercel preview deployment (the key is production-only); D-019.

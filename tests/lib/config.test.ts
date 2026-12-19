@@ -62,6 +62,20 @@ describe("invalid config fails loudly", () => {
     expect(() => parseConfig(raw)).toThrow(/cache\.remote\.timeoutMs \(200\) must be below auction tmaxMs \(200\)/);
   });
 
+  it("rejects brief aliases for an unknown tier1 or a country missing from geoShare", () => {
+    const raw = cloneRaw();
+    const brief = (raw.deals as Json).brief as Json;
+    (brief.tier1Aliases as Json).space = ["space"];
+    (brief.geoNames as Json).FRA = ["france"];
+    expect(() => parseConfig(raw)).toThrow(/brief\.tier1Aliases has unknown tier1 "space"[\s\S]*brief\.geoNames has "FRA"/);
+  });
+
+  it("rejects a brief that may ask for blocked pages", () => {
+    const raw = cloneRaw();
+    ((raw.deals as Json).brief as Json).defaultMaxSuitability = "blocked";
+    expect(() => parseConfig(raw)).toThrow(/defaultMaxSuitability/);
+  });
+
   it("rejects similarity weights that are both zero", () => {
     const raw = cloneRaw();
     const sim = (raw.deals as Json).similarity as Json;

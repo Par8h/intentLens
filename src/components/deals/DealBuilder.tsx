@@ -5,6 +5,7 @@ import { DealResponseSchema, type DealResponse, type DealRules } from "@/core/co
 import type { SimilarPage } from "@/core/featureContracts";
 import { errorTitle, postJson, type ApiResult } from "../api";
 import { ErrorBox, Spinner } from "../ui/primitives";
+import { BriefInput } from "./BriefInput";
 import { DealResult } from "./DealResult";
 import { DealRulesForm } from "./DealRulesForm";
 import { SimilarPages } from "./SimilarPages";
@@ -18,12 +19,13 @@ type Props = {
   pages: { sampleId: string; title: string }[];
   similar: Record<string, SimilarPage[]>;
   minSimilarity: number;
+  briefMaxChars: number;
 };
 
 // Typing a name should not send a request per keystroke.
 const DEBOUNCE_MS = 250;
 
-export function DealBuilder({ groups, geos, seedRules, seedName, pages, similar, minSimilarity }: Props) {
+export function DealBuilder({ groups, geos, seedRules, seedName, pages, similar, minSimilarity, briefMaxChars }: Props) {
   const [rules, setRules] = useState<DealRules>(seedRules);
   const [name, setName] = useState(seedName);
   // Results remember which request they answer, so "busy" is derived, not stored.
@@ -49,6 +51,19 @@ export function DealBuilder({ groups, geos, seedRules, seedName, pages, similar,
 
   return (
     <div className="space-y-6">
+      <BriefInput
+        maxChars={briefMaxChars}
+        onRules={(r) => {
+          // A brief that only states risk ("news is fine") changes the limit, not the targeting.
+          if (r.categories.length + r.intentStages.length + r.geo.length === 0) {
+            setRules((prev) => ({ ...prev, maxSuitability: r.maxSuitability }));
+            return;
+          }
+          setRules(r);
+          // The seed deal's name would now describe different rules; blank names come from the rules.
+          setName("");
+        }}
+      />
       <DealRulesForm
         groups={groups}
         geos={geos}

@@ -23,6 +23,9 @@ const positiveInt = z.number().int().positive();
 const unit = z.number().min(0).max(1);
 const iso3 = z.string().regex(/^[A-Z]{3}$/, "Use an ISO-3 country code such as IND");
 
+// Blocked pages never enter a deal, so a brief can ask for at most high_risk.
+export const BriefSuitabilitySchema = SuitabilityTierSchema.exclude(["blocked"]);
+
 export const AppConfigSchema = configObject({
   llmEnabled: z.boolean(),
   allowLiveFetch: z.boolean(),
@@ -227,5 +230,21 @@ export const DealsConfigSchema = configObject({
     // Filler words a page can share with any other; IDF handles words on every page.
     stopwords: z.array(z.string().min(1)),
   }).refine((s) => s.textWeight + s.categoryWeight > 0, "similarity: textWeight + categoryWeight must be above 0"),
+  // Plain-language brief -> deal rules (D-021). Phrases are matched as whole words.
+  brief: configObject({
+    maxChars: positiveInt,
+    maxCategories: positiveInt,
+    defaultMaxSuitability: BriefSuitabilitySchema,
+    negationCues: z.array(z.string().min(1)).min(1),
+    ignoreKeywords: z.array(z.string().min(1)),
+    tier1Aliases: z.record(z.string(), z.array(z.string().min(1))),
+    intentPhrases: z.array(
+      configObject({ stages: z.array(IntentStageSchema).min(1), phrases: z.array(z.string().min(1)).min(1) }),
+    ),
+    suitabilityPhrases: z.array(
+      configObject({ tier: BriefSuitabilitySchema, phrases: z.array(z.string().min(1)).min(1) }),
+    ),
+    geoNames: z.record(iso3, z.array(z.string().min(1)).min(1)),
+  }),
 });
 export type DealsConfig = z.infer<typeof DealsConfigSchema>;

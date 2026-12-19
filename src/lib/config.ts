@@ -83,6 +83,12 @@ function crossCheck(c: Config): string[] {
       if (!known(ref)) problems.push(`deals: "${deal.name}" references unknown category "${ref}"`);
     }
   }
+  for (const tier1 of Object.keys(c.deals.brief.tier1Aliases)) {
+    if (!tier1s.has(tier1)) problems.push(`deals: brief.tier1Aliases has unknown tier1 "${tier1}"`);
+  }
+  for (const geo of Object.keys(c.deals.brief.geoNames)) {
+    if (!(geo in c.deals.geoShare)) problems.push(`deals: brief.geoNames has "${geo}", which is not in geoShare`);
+  }
   for (const camp of c.campaigns) {
     for (const id of camp.dealIds ?? []) {
       if (!seedIds.has(id)) {

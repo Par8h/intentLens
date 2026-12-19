@@ -3,6 +3,7 @@ import {
   AnalyzeRequestSchema,
   AuctionResponseSchema,
   ContextSignalSchema,
+  DealRulesSchema,
   ExperimentResultSchema,
   IntentStageSchema,
   SCHEMA_VERSION,
@@ -102,3 +103,25 @@ export const SimilarPageSchema = z.object({
   intent: IntentStageSchema,
 });
 export type SimilarPage = z.infer<typeof SimilarPageSchema>;
+
+// ---------- Plain-language brief -> deal rules ----------
+
+// Body of POST /api/brief. The length cap comes from deals.json (brief.maxChars)
+// and is checked by the pipeline; this bound only stops oversized bodies.
+export const BriefRequestSchema = z.strictObject({ brief: z.string().max(5000) });
+export type BriefRequest = z.infer<typeof BriefRequestSchema>;
+
+export const BriefSourceSchema = z.enum(["llm", "heuristic"]);
+export type BriefSource = z.infer<typeof BriefSourceSchema>;
+
+export const BriefResponseSchema = z.object({
+  rules: DealRulesSchema,
+  // One line per choice ("travel.hotels: hotel"), so the trader can check the translation.
+  notes: z.array(z.string()),
+  // False when no category, intent or country was found; the builder then keeps its rules.
+  recognised: z.boolean(),
+  source: BriefSourceSchema,
+  model: z.string().optional(),
+  fallbackReason: z.string().optional(),
+});
+export type BriefResponse = z.infer<typeof BriefResponseSchema>;

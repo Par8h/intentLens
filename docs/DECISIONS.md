@@ -3,6 +3,39 @@
 Add new decisions at the top. Never delete one; mark it superseded.
 Format: ID, date, decision, why, alternatives considered.
 
+## D-021 (2026-12-20) Plain-language brief -> deal rules
+- **It fills the deal builder, not a campaign.** The brief produces `DealRules`,
+  the one targeting object a user can already edit in the UI (campaigns stay in
+  `campaigns.json`). The form is filled and stays editable, so the AI proposes and
+  the trader decides (automation vs control).
+- **Same tiering as page labels (D-005).** The LLM reads the brief when
+  configured; its answer schema allows only taxonomy ids, tier1s and `geoShare`
+  codes, and never `blocked`, so an invented id fails parsing and falls back
+  instead of building a deal that silently matches nothing. No key, tier off, rate
+  limit or any failure -> the built-in parser, with the reason in the UI. Only
+  LLM calls count against the analysis rate limit (separate counter, same
+  numbers from `app.json`).
+- **Built-in parser rules** (`core/briefRules.ts`, word lists in `deals.json`
+  `brief`): category words are the taxonomy keywords (minus `ignoreKeywords` such
+  as "over" and "final" that are common in briefs); a tier1 alias ("travel")
+  adds the whole tier1 only when no sub-category of it was named; the brief is
+  split at punctuation and before negation cues, and a clause that starts with one
+  ("nothing near news") never adds targeting; words that match a suitability
+  phrase are removed before categories are read, so "news is fine" does not
+  target news; when risk phrases disagree the safer tier wins; with no risk
+  phrase the limit is `defaultMaxSuitability` (low_risk), the cautious default.
+- **A brief that matches nothing leaves the form alone** (`recognised: false`)
+  rather than resetting it to "any category, any intent". Both tiers use the same
+  test: a category, intent or country, or a stated risk preference (for the LLM:
+  a limit other than the default). A brief that only states risk ("news is
+  fine") changes the suitability limit and keeps the rest of the form.
+- The deal name is cleared on apply, so the name comes from the new rules instead
+  of the seed deal's name describing different rules.
+- Alternatives: an LLM-only feature (rejected: must work with no key); excluding
+  negated topics as categories (rejected: `DealRules` has no exclude list, and
+  suitability already keeps risky pages out); a new screen (rejected: the deal
+  builder is where the rules are checked and the deal ID appears).
+
 ## D-020 (2026-12-20) Backlog: similar pages, classifier comparison, run export, shared cache
 - **No ContextSignal change.** New shapes live in `src/core/featureContracts.ts`,
   so `schemaVersion` stays 1 and the committed LLM fixtures (and every figure the

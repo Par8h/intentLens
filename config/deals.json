@@ -138,5 +138,244 @@
       "two",
       "new"
     ]
+  },
+  "_noteBrief": "brief drives 'Describe the audience' in the deal builder: plain language -> deal rules. Used by the built-in parser (no key) and to validate the AI answer. Category words come from taxonomy.json keywords; ignoreKeywords drops taxonomy words too common in a brief ('over', 'final'). A clause that starts with a negationCue ('nothing near news') is not used for categories, intent or geo, only for suitability. Words that matched a suitability phrase ('news is fine') are removed before categories are read, so a risk preference never becomes a target. When several suitabilityPhrases match, the most cautious tier wins. A tier1 alias adds the whole tier1 only when no sub-category of it matched.",
+  "brief": {
+    "maxChars": 500,
+    "maxCategories": 4,
+    "defaultMaxSuitability": "low_risk",
+    "negationCues": [
+      "no",
+      "not",
+      "nothing",
+      "avoid",
+      "avoiding",
+      "without",
+      "exclude",
+      "excluding",
+      "except",
+      "never",
+      "skip",
+      "away from"
+    ],
+    "ignoreKeywords": [
+      "over",
+      "final",
+      "range",
+      "goal",
+      "steps",
+      "party",
+      "returns",
+      "room",
+      "menu",
+      "display",
+      "cabin",
+      "campaign rally"
+    ],
+    "tier1Aliases": {
+      "travel": [
+        "travel",
+        "travellers",
+        "travelers",
+        "tourism",
+        "holiday",
+        "vacation"
+      ],
+      "finance": [
+        "finance",
+        "money",
+        "investing",
+        "investors",
+        "personal finance"
+      ],
+      "autos": [
+        "car",
+        "cars",
+        "automotive",
+        "auto",
+        "vehicle"
+      ],
+      "health": [
+        "health",
+        "wellness"
+      ],
+      "sports": [
+        "sport",
+        "sports",
+        "sports fans"
+      ],
+      "technology": [
+        "tech",
+        "technology",
+        "gadget",
+        "gadgets",
+        "electronics"
+      ],
+      "food": [
+        "food",
+        "cooking",
+        "foodies",
+        "dining"
+      ],
+      "news": [
+        "news",
+        "current affairs"
+      ]
+    },
+    "intentPhrases": [
+      {
+        "stages": [
+          "purchase_ready"
+        ],
+        "phrases": [
+          "ready to buy",
+          "ready to book",
+          "about to buy",
+          "about to book",
+          "buying now",
+          "booking now",
+          "purchase",
+          "checkout",
+          "deal hunters",
+          "discount",
+          "on sale"
+        ]
+      },
+      {
+        "stages": [
+          "comparison"
+        ],
+        "phrases": [
+          "compare",
+          "comparing",
+          "comparison",
+          "shortlist",
+          "shortlisting",
+          "weighing",
+          "versus",
+          "vs",
+          "choosing between",
+          "deciding between"
+        ]
+      },
+      {
+        "stages": [
+          "research"
+        ],
+        "phrases": [
+          "research",
+          "researching",
+          "learning about",
+          "reading up",
+          "how to",
+          "planning",
+          "looking into"
+        ]
+      },
+      {
+        "stages": [
+          "inspiration"
+        ],
+        "phrases": [
+          "ideas",
+          "inspiration",
+          "browsing",
+          "dreaming",
+          "daydreaming",
+          "discovering"
+        ]
+      },
+      {
+        "stages": [
+          "comparison",
+          "purchase_ready"
+        ],
+        "phrases": [
+          "lower funnel",
+          "bottom of the funnel",
+          "in-market",
+          "in market",
+          "close to buying",
+          "high intent"
+        ]
+      },
+      {
+        "stages": [
+          "inspiration",
+          "research"
+        ],
+        "phrases": [
+          "upper funnel",
+          "top of the funnel",
+          "awareness"
+        ]
+      }
+    ],
+    "suitabilityPhrases": [
+      {
+        "tier": "low_risk",
+        "phrases": [
+          "brand safe",
+          "brand-safe",
+          "safe pages",
+          "strict",
+          "no news",
+          "nothing near news",
+          "avoid news",
+          "no incidents",
+          "conservative"
+        ]
+      },
+      {
+        "tier": "medium_risk",
+        "phrases": [
+          "news is fine",
+          "news is ok",
+          "news ok",
+          "incidents are fine",
+          "medium risk",
+          "some risk"
+        ]
+      },
+      {
+        "tier": "high_risk",
+        "phrases": [
+          "any content",
+          "high risk",
+          "risk is fine",
+          "maximum reach"
+        ]
+      }
+    ],
+    "geoNames": {
+      "IND": [
+        "india",
+        "indian",
+        "indians"
+      ],
+      "USA": [
+        "usa",
+        "united states",
+        "america",
+        "american",
+        "americans"
+      ],
+      "GBR": [
+        "uk",
+        "united kingdom",
+        "britain",
+        "british"
+      ],
+      "ARE": [
+        "uae",
+        "emirates",
+        "dubai",
+        "abu dhabi"
+      ],
+      "SGP": [
+        "singapore",
+        "singaporean"
+      ]
+    }
   }
 }

@@ -149,6 +149,17 @@ with no page context, suitability, exclusions and sensitivity cannot be.
     minTermLength: number; sharedTermsShown: number;
     stopwords: string[];
   };
+  brief: {                            // "Describe the audience" -> deal rules (D-021)
+    maxChars: number;                 // longest brief accepted
+    maxCategories: number;
+    defaultMaxSuitability: "low_risk" | "medium_risk" | "high_risk";  // never "blocked"
+    negationCues: string[];           // a clause starting with one adds no targeting
+    ignoreKeywords: string[];         // taxonomy keywords too common in a brief
+    tier1Aliases: Record<string, string[]>;   // tier1 -> words naming all of it
+    intentPhrases: { stages: IntentStage[]; phrases: string[] }[];
+    suitabilityPhrases: { tier: "low_risk" | "medium_risk" | "high_risk"; phrases: string[] }[];
+    geoNames: Record<string, string[]>;       // ISO-3 (must be in geoShare) -> names
+  };
 }
 ```
 
@@ -339,6 +350,22 @@ route never writes the cache.
   sharedTerms: string[];
   topCategory: { id: string; name: string; tier1: string };
   suitability: SuitabilityTier; sensitive: boolean; intent: IntentStage;
+}
+```
+
+### BriefRequest / BriefResponse (POST /api/brief, D-021)
+```ts
+// Request (strict). The pipeline rejects an empty brief or one over brief.maxChars.
+{ brief: string }
+
+// Response
+{
+  rules: DealRules;                  // canonical (sorted, de-duplicated)
+  notes: string[];                   // one line per choice, quoting the words used
+  recognised: boolean;               // false: nothing matched; the builder keeps its rules
+  source: "llm" | "heuristic";
+  model?: string;                    // set when source is "llm"
+  fallbackReason?: string;           // set when source is "heuristic"
 }
 ```
 

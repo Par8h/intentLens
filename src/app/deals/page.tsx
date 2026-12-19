@@ -40,6 +40,7 @@ export default function Page() {
         pages={[...samplePages].sort((a, b) => Number(b.id === "goa-beach-stays") - Number(a.id === "goa-beach-stays")).map((s) => ({ sampleId: s.id, title: s.title }))}
         similar={similarPagesBySample()}
         minSimilarity={config.deals.similarity.minScore}
+        briefMaxChars={config.deals.brief.maxChars}
       />
     </section>
   );

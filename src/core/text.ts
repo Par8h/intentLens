@@ -2,7 +2,7 @@
 // boundaries so "sale" does not fire inside "wholesale" (D-010), with an
 // optional plural suffix so "stay" still finds "stays".
 
-function escapeRegExp(s: string): string {
+export function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 

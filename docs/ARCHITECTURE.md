@@ -6,7 +6,7 @@
                  +-------------------- src/app (Next.js) --------------------+
  Browser  --->   |  pages: / /analyze /auction /deals /experiment /how-it-works |
                  |  api:   /api/analyze /api/auction /api/deals /api/experiment |
-                 |        /api/compare /api/export                           |
+                 |        /api/compare /api/export /api/brief                |
                  +---------------------------|-------------------------------+
                                              v
                  +----------------- src/pipeline (I/O) ----------------------+
@@ -18,6 +18,7 @@
                  +----------------- src/core (pure logic) -------------------+
                  | contracts  url  taxonomy  targeting  auction  bidRequest   |
                  | deals  experiment  compareSignals  similarity  runExport   |
+                 | briefRules                                                 |
                  +-----------------------------------------------------------+
                          ^ reads validated config from src/lib/config.ts
                          | (config/*.json)   seed data: data/
@@ -78,6 +79,7 @@ reads a ContextSignal that already exists.
 | `core/compareSignals.ts` | field-by-field comparison of two labels for one page; agreement over single-value fields | taxonomy |
 | `core/similarity.ts` | TF-IDF term vectors + category vectors, cosine ranking, shared terms (no key needed) | text |
 | `core/runExport.ts` | assemble a run export (signal, both auction modes, experiment) and its file name | featureContracts |
+| `core/briefRules.ts` | built-in brief parser: plain language -> deal rules with one note per choice; negated clauses never target; every word list from `deals.json` `brief` and taxonomy keywords | deals, taxonomy, text |
 | `core/experiment.ts` | seeded A/B simulation, metrics, 95% CIs, z-test verdict | auction, bidRequest, deals, lib/random |
 | `pipeline/fetchPage.ts` | safe fetch: http(s) only, ports 80/443, public IPs only (checked inside the socket's DNS lookup and on every redirect), 6 s deadline, 2 MB cap, HTML only | ssrf, node:http(s) |
 | `pipeline/ssrf.ts` | blocklist of private, loopback, link-local/metadata, CGNAT, multicast and reserved ranges (IPv4, IPv6, mapped) | node:net |
@@ -90,6 +92,7 @@ reads a ContextSignal that already exists.
 | `core/domainFallback.ts` | the cautious signal an unseen URL gets at bid time, from `auction.json` `domainFallback` | taxonomy |
 | `pipeline/samples.ts` | validated sample pages and fixtures from the generated registry; `fixturePages()` pairs each sample with its fixture for deals and the experiment | core/contracts |
 | `pipeline/dealBuilder.ts` | deal builder: validate category refs, `buildDeal` over fixture pages, reasons for left-out pages, seed-deal lookup | core/deals, core/taxonomy, samples |
+| `pipeline/briefToRules.ts` | brief -> rules: LLM (taxonomy ids only, `briefPrompt.ts`) when configured and under the rate limit, else or on any failure the built-in parser with the reason | core/briefRules, providers, rateLimit |
 | `pipeline/experimentRun.ts` | experiment: check N against `experiment.json` bounds, run `runExperiment` over fixture pages | core/experiment, samples |
 | `pipeline/compareClassifiers.ts` | heuristic run + LLM label from fixture, cache or a live call (or the reason there is none); never writes the cache | analyzePage, classify, core/compareSignals |
 | `pipeline/similarPages.ts` | similar pages for every sample, from fixtures and sample text; computed at build time for the deal builder | core/similarity, samples |
@@ -142,6 +145,13 @@ live analysis; never writes the cache.
 modes and the simulated experiment, and returns one `RunExport`. No fetch, no
 model; the same inputs give the same file apart from `exportedAt`.
 
+**Brief** (`/api/brief`): a plain-language description -> `DealRules`. The LLM
+answers with taxonomy and geo ids only (anything else fails parsing and falls
+back); the built-in parser in `core/briefRules.ts` answers with no key, when the
+tier is off, at the rate limit, or on any LLM failure. Only LLM calls count
+against the limit. The builder fills its form with the rules; `/api/deals` then
+builds the deal as usual.
+
 **Similar pages**: the deals page calls `similarPagesBySample()` at build time
 (fixtures + sample text + `deals.json` `similarity`) and passes the lists as props.
 
@@ -177,6 +187,8 @@ Tier 2 would run only for high-traffic or ambiguous pages.
 | Change look and feel | `src/components/` (`ui/PageHeader.tsx` for page titles), `@theme` tokens in `src/app/globals.css` (Tailwind v4) | logic |
 | Change limits/timeouts/feature flags | `config/app.json` | code |
 | Tune "find pages like this one" | `config/deals.json` `similarity` | `core/similarity.ts` |
+| Tune "Describe the audience" (words for intent, risk, countries, negation) | `config/deals.json` `brief`; category words are `taxonomy.json` keywords | `core/briefRules.ts` |
+| Change what the AI is asked when reading a brief | `pipeline/briefPrompt.ts` (+ `featureContracts.ts` and DATA_CONTRACTS if the answer's shape changes) | callers |
 | Turn the shared Redis cache on or off | env vars (DEPLOY.md), `config/app.json` `cache.remote` | callers |
 | Change what a run export contains | `core/featureContracts.ts` + `core/runExport.ts` + `docs/DATA_CONTRACTS.md` | routes |
 

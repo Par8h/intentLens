@@ -42,6 +42,12 @@ proven with holdout tests.
    (simulated), a deterministic deal ID, and the `pmp` snippet a DSP would see.
    "Find pages like this one" ranks the other sample pages by similarity (shared
    distinctive words and categories) and can add a match's category to the rules.
+   "Describe the audience" turns a plain-language brief ("Readers in India
+   comparing Goa hotels, ready to book, nothing near news") into the rules, with
+   one note per choice and a badge saying whether the AI or the built-in parser
+   read it. Things to avoid only make suitability stricter; they are never
+   targeted. A brief that matches nothing leaves the rules as they were; one that only
+   states risk changes just the suitability limit.
 5. **Experiment** (`/experiment`): seeded simulation of N impressions split into
    treatment (contextual) and control. Shows CTR and CVR with 95% confidence
    intervals, eCPM, fill rate, coverage, lift and a plain-language verdict. Seed and N
@@ -56,6 +62,8 @@ proven with holdout tests.
   relevant winner, with the reasons shown.
 - As a trader, I build a "travel, research to purchase-ready intent, low risk" deal
   and get a deal ID plus the pages it would cover.
+- As a trader, I describe the readers I want in one sentence and get the deal
+  rules filled in, with the reason for each, which I can then adjust by hand.
 - As a yield manager, I see eCPM and fill for treatment vs control with intervals.
 - As a panel member with no API key configured, every screen still works using
   sample pages and pre-computed fixtures.
@@ -71,7 +79,8 @@ experiment simulator; free Vercel deployment.
 
 **Built after the MVP (backlog, D-020):** "find pages like this one" (word-based
 vectors, no key needed); side-by-side heuristic vs LLM comparison; export of a
-run as JSON; optional shared label cache on Upstash Redis.
+run as JSON; optional shared label cache on Upstash Redis; plain-language brief
+to deal rules (D-021).
 
 **Nice to have:** neural embeddings for similarity (behind an API key); dark mode.
 
