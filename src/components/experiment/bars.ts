@@ -1,5 +1,23 @@
 import type { ExperimentResult } from "@/core/contracts";
-import { money, ratePct } from "../format";
+import { count, money, ratePct } from "../format";
+
+/**
+ * Why the conversion numbers are noisy, with this run's own counts. Shown on
+ * every run rather than behind a threshold: at realistic rates conversions stay
+ * sparse at any N the screen allows, and that is the lesson, not a glitch.
+ */
+export function conversionNote(r: ExperimentResult): string {
+  const { treatment: t, control: c } = r.arms;
+  const clicks = t.clicks + c.clicks;
+  const conversions = t.conversions + c.conversions;
+  return (
+    `Conversions are rare: ${count(conversions)} in all from ${count(clicks)} clicks ` +
+    `(${count(t.conversions)} contextual, ${count(c.conversions)} control). ` +
+    "That is too few to test a conversion-rate difference, which is why the intervals are wide. " +
+    "A real holdout would need far more traffic or a longer test window (weeks, with advertiser " +
+    "conversion pixels) before reading conversion lift; CTR and eCPM can be read much sooner."
+  );
+}
 
 // Pure chart data, kept out of the SVG component so it can be unit-tested in node.
 

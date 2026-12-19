@@ -6,6 +6,7 @@ import { ExperimentResultSchema, type ExperimentResult } from "@/core/contracts"
 import { errorTitle, postJson, type ApiResult } from "../api";
 import { count } from "../format";
 import { Card, ErrorBox, SimulatedTag, Spinner } from "../ui/primitives";
+import { conversionNote } from "./bars";
 import { LiftChart } from "./LiftChart";
 import { MetricCards } from "./MetricCards";
 import { readRunParams, runParamsProblem, type RunLimits } from "./params";
@@ -77,6 +78,7 @@ export function ExperimentRunner({ limits }: { limits: RunLimits }) {
             <p className="mt-2 text-xs text-slate-500">
               Seed {result.data.seed}, {count(result.data.impressions)} impressions split between contextual (treatment) and control.
             </p>
+            <p className="mt-3 rounded-md border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">{conversionNote(result.data)}</p>
           </Card>
           <Card title="Contextual vs control" aside={<SimulatedTag />}>
             <LiftChart result={result.data} />

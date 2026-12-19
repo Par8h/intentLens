@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ciRange, count, money, moneyDelta, ms, pct, ratePct, signedPct } from "@/components/format";
-import { experimentPanels, panelMax } from "@/components/experiment/bars";
+import { conversionNote, experimentPanels, panelMax } from "@/components/experiment/bars";
 import { readRunParams, runParamsProblem } from "@/components/experiment/params";
 import { jsonLines } from "@/components/jsonLines";
 import { runSimulatedExperiment } from "@/pipeline/experimentRun";
@@ -102,5 +102,16 @@ describe("experiment chart panels", () => {
 
   it("never returns a zero axis", () => {
     expect(panelMax([{ arm: "control", value: 0, label: "0" }])).toBe(1);
+  });
+});
+
+describe("conversion note", () => {
+  it("quotes the run's own counts", () => {
+    const r = runSimulatedExperiment({ impressions: 20000, seed: 42 });
+    const clicks = r.arms.treatment.clicks + r.arms.control.clicks;
+    const note = conversionNote(r);
+    expect(note).toContain(`from ${clicks} clicks`);
+    expect(note).toContain(`(${r.arms.treatment.conversions} contextual, ${r.arms.control.conversions} control)`);
+    expect(note).toMatch(/longer test window/);
   });
 });

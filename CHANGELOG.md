@@ -2,6 +2,7 @@
 
 One line per change, newest first. Format: `YYYY-MM-DD  phase/area  what changed`.
 
+- 2026-12-19  phase 5  Experiment screen explains sparse conversions with the run's own counts; rates in experiment.json unchanged (D-017).
 - 2026-12-19  phase 5  Deals and Experiment screens: POST /api/deals (rules -> deal ID, floor, simulated reach, matching and left-out pages with reasons, pmp snippet with copy) and POST /api/experiment (N bounded by experiment.json, uint32 seed); deal builder opens on IL-F9EDE820; experiment keeps N and seed in the URL, metric cards with Wilson CIs, SVG chart, every number labelled simulated; D-017.
 - 2026-12-19  phase 4  Demo steps 2 and 3 confirmed on https://intent-lens-hazel.vercel.app (Goa: $4.77 via IL-F9EDE820 vs $0.98 control).
 - 2026-12-19  phase 4  Analyzer and Auction screens: signal card (categories, intent, suitability, tone/quality, entities), source/latency/cache badges, JSON toggle, error states; POST /api/auction (sampleId, url or client signal; domain fallback from `auction.json`), compare-both view, highlighted bid request, candidates with reasons, winner card, simulated timing strip; D-016.

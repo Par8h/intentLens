@@ -33,7 +33,12 @@ Format: ID, date, decision, why, alternatives considered.
 - At the demo defaults (N = 20,000, seed 42) both arms record 0 conversions
   (48 clicks in all), so conversion lift shows "n/a" with the reason; CTR
   (+103%, z = 2.36) and eCPM (+219%) lifts are shown. Other seeds give 0 to 2
-  conversions per arm. This follows from realistic rates in
+  conversions per arm. Decision: keep the realistic rates and explain on screen.
+  The Verdict card always shows a note with the run's own conversion and click
+  counts, saying that this is too few to test conversion rate and that a real
+  holdout needs more traffic or a longer window. Raising the rates was rejected
+  because it would make the model less believable, and picking a lucky default
+  seed was rejected because it falls apart on the next seed. This follows from realistic rates in
   `experiment.json` (0.12% CTR, 2.5% CVR per click); raising N or the rates in
   config changes it, no code needed.
 
