@@ -2,6 +2,7 @@
 
 One line per change, newest first. Format: `YYYY-MM-DD  phase/area  what changed`.
 
+- 2026-12-20  phase 6  Overview and How it works confirmed on https://intent-lens-hazel.vercel.app; the deployment reports llm "off", so the demo-mode banner shows there.
 - 2026-12-20  phase 6  Overview (thesis, guided 4-step demo with figures computed from config and fixtures, assumptions), How it works (two-lane architecture, offline vs real time, latency budget and cost levers read from config, rollout gates, risks), demo-mode banner from /api/health, PageHeader, icon.svg, skip link, heading and contrast fixes; Lighthouse accessibility 100 on all pages; D-018.
 - 2026-12-20  phase 5  Demo steps 4 and 5 confirmed on https://intent-lens-hazel.vercel.app (deal IL-F9EDE820, 29,400 simulated daily impressions; seed 2027 gives the same numbers after reload).
 - 2026-12-19  phase 5  Experiment screen explains sparse conversions with the run's own counts; rates in experiment.json unchanged (D-017).
