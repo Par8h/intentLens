@@ -2,6 +2,7 @@
 
 One line per change, newest first. Format: `YYYY-MM-DD  phase/area  what changed`.
 
+- 2026-12-19  phase 4  Demo steps 2 and 3 confirmed on https://intent-lens-hazel.vercel.app (Goa: $4.77 via IL-F9EDE820 vs $0.98 control).
 - 2026-12-19  phase 4  Analyzer and Auction screens: signal card (categories, intent, suitability, tone/quality, entities), source/latency/cache badges, JSON toggle, error states; POST /api/auction (sampleId, url or client signal; domain fallback from `auction.json`), compare-both view, highlighted bid request, candidates with reasons, winner card, simulated timing strip; D-016.
 - 2026-12-19  phase 3  Fixtures regenerated with gemini-3.5-flash-lite (tier1 7/8, intent 8/8, suitability 8/8); Goa contextual auction now $4.77; D-015.
 - 2026-12-19  phase 3  Gemini provider moved to the Interactions API (generateContent returns 404 for new keys); provider error messages now appear in fallbackReason; D-014.

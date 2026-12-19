@@ -54,7 +54,7 @@ Rules for Claude Code:
 ## Phase 4: Analyzer and Auction screens
 - [x] Analyzer: sample picker, URL input, text input; ContextSignal card (chips for categories with confidence bars, intent badge + rationale, suitability badge + flags, sentiment, quality meter, entities, keywords, summary); source/latency/cache badges; JSON toggle; loading and error states
 - [x] `/api/auction` + Auction screen: page picker, geo picker, mode toggle, "compare both" view; bid request JSON panel with context fields highlighted; candidates table with eligible/ineligible and reasons; winner card with clearing price and floor; timing strip (cache lookup vs auction)
-- [ ] Check: demo steps 2 and 3 of docs/PRD.md section 8 work end to end on the deployed URL
+- [x] Check: demo steps 2 and 3 of docs/PRD.md section 8 work end to end on the deployed URL
 
 ## Phase 5: Deals and Experiment screens
 - [ ] `/api/deals` + Deal builder: rule controls, live matching pages with reasons, deal ID, simulated reach, `pmp` snippet with copy button
