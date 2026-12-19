@@ -2,6 +2,7 @@
 
 One line per change, newest first. Format: `YYYY-MM-DD  phase/area  what changed`.
 
+- 2026-12-20  phase 5  Demo steps 4 and 5 confirmed on https://intent-lens-hazel.vercel.app (deal IL-F9EDE820, 29,400 simulated daily impressions; seed 2027 gives the same numbers after reload).
 - 2026-12-19  phase 5  Experiment screen explains sparse conversions with the run's own counts; rates in experiment.json unchanged (D-017).
 - 2026-12-19  phase 5  Deals and Experiment screens: POST /api/deals (rules -> deal ID, floor, simulated reach, matching and left-out pages with reasons, pmp snippet with copy) and POST /api/experiment (N bounded by experiment.json, uint32 seed); deal builder opens on IL-F9EDE820; experiment keeps N and seed in the URL, metric cards with Wilson CIs, SVG chart, every number labelled simulated; D-017.
 - 2026-12-19  phase 4  Demo steps 2 and 3 confirmed on https://intent-lens-hazel.vercel.app (Goa: $4.77 via IL-F9EDE820 vs $0.98 control).
