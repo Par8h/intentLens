@@ -35,7 +35,14 @@ export const AppConfigSchema = configObject({
     allowedPorts: z.array(z.number().int().min(1).max(65535)).min(1),
     minExtractedWords: z.number().int().min(1),
   }),
-  llm: configObject({ timeoutMs: positiveInt, maxInputChars: positiveInt, maxOutputTokens: positiveInt }),
+  llm: configObject({
+    timeoutMs: positiveInt,
+    maxInputChars: positiveInt,
+    maxOutputTokens: positiveInt,
+    // null leaves effort out, for models that reject the parameter.
+    effort: z.enum(["low", "medium", "high"]).nullable(),
+    fixturesPacingMs: z.number().int().min(0),
+  }),
   rateLimit: configObject({ windowSeconds: positiveInt, maxLiveAnalyses: positiveInt }),
   cache: configObject({
     maxEntries: positiveInt,

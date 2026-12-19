@@ -24,7 +24,11 @@ export function anthropicProvider(apiKey: string, model: string): LlmProvider {
           model,
           max_tokens: options.maxOutputTokens,
           messages: [{ role: "user", content: prompt }],
-          output_config: { format: { type: "json_schema", schema: options.jsonSchema } },
+          // Thinking tokens count against max_tokens; low effort suits a one-shot classification.
+          output_config: {
+            format: { type: "json_schema", schema: options.jsonSchema },
+            ...(options.effort ? { effort: options.effort } : {}),
+          },
         },
         options.timeoutMs,
       );

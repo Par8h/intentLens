@@ -71,6 +71,7 @@ export async function classifyWithLlm(
     const out = await provider.generateJson(buildPrompt(input, taxonomy, app.llm.maxInputChars), schema, {
       timeoutMs: app.llm.timeoutMs,
       maxOutputTokens: app.llm.maxOutputTokens,
+      effort: app.llm.effort,
       jsonSchema: providerJsonSchema(schema),
     });
     const merged = merge(out, baseline, input, ctx);

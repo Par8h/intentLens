@@ -17,7 +17,9 @@
   "llm": {
     "timeoutMs": 8000,
     "maxInputChars": 12000,
-    "maxOutputTokens": 4000
+    "maxOutputTokens": 8000,
+    "effort": "low",
+    "fixturesPacingMs": 4500
   },
   "rateLimit": {
     "windowSeconds": 600,

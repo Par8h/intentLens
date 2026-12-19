@@ -5,6 +5,8 @@ export type JsonSchema = Record<string, unknown>;
 export type GenerateOptions = {
   timeoutMs: number;
   maxOutputTokens: number;
+  /** Reasoning effort where the provider supports it (Anthropic); null leaves it to the model's default. */
+  effort: "low" | "medium" | "high" | null;
   /** Plain JSON Schema sent to the provider; the zod schema still validates the answer. */
   jsonSchema: JsonSchema;
 };

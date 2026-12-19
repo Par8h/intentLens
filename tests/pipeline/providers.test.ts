@@ -7,7 +7,7 @@ import { providerFromEnv } from "@/pipeline/providers";
 import { mockProvider } from "@/pipeline/providers/mock";
 
 const Schema = z.object({ answer: z.string() });
-const opts = { timeoutMs: 1000, maxOutputTokens: 500, jsonSchema: { type: "object" } };
+const opts = { timeoutMs: 1000, maxOutputTokens: 500, effort: "low" as const, jsonSchema: { type: "object" } };
 
 function stubFetch(body: unknown, status = 200) {
   // Typed parameters so tests can read mock.calls[i] as [url, init].
@@ -38,8 +38,14 @@ describe("anthropicProvider", () => {
     expect(headers["x-api-key"]).toBe("sk-test");
     expect(headers["anthropic-version"]).toBe("2026-10-21");
     const body = JSON.parse(String(init?.body));
-    expect(body).toMatchObject({ model: "claude-test", max_tokens: 500, output_config: { format: { type: "json_schema" } } });
+    expect(body).toMatchObject({ model: "claude-test", max_tokens: 500, output_config: { format: { type: "json_schema" }, effort: "low" } });
     expect(body).not.toHaveProperty("temperature");
+  });
+
+  it("leaves effort out when config sets it to null", async () => {
+    const fn = stubFetch({ stop_reason: "end_turn", content: [{ type: "text", text: '{"answer":"y"}' }] });
+    await anthropicProvider("k", "m").generateJson("hi", Schema, { ...opts, effort: null });
+    expect(JSON.parse(String(fn.mock.calls[0][1]?.body)).output_config).not.toHaveProperty("effort");
   });
 
   it.each([

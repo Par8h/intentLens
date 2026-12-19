@@ -85,6 +85,16 @@ describe("fetchPage against a local server", () => {
         res.writeHead(200, { "content-type": "text/html" }).end("x".repeat(5000));
       } else if (path === "/json") {
         res.writeHead(200, { "content-type": "application/json" }).end("{}");
+      } else if (path === "/drip") {
+        // Headers at once, then a body that never finishes: the deadline must cover the body too.
+        res.writeHead(200, { "content-type": "text/html" });
+        res.write("<html><body>");
+      } else if (path === "/drip-gzip") {
+        res.writeHead(200, { "content-type": "text/html", "content-encoding": "gzip" });
+        const gz = zlib.createGzip();
+        gz.pipe(res);
+        gz.write("<html><body>");
+        gz.flush();
       } else if (path === "/slow") {
         setTimeout(() => res.writeHead(200, { "content-type": "text/html" }).end(html), 2000);
       } else {
@@ -150,6 +160,13 @@ describe("fetchPage against a local server", () => {
 
   it("reports HTTP errors", async () => {
     await expect(fetchPage(`${origin}/nope`, options, deps)).rejects.toMatchObject({ message: expect.stringContaining("404") });
+  });
+
+  it.each(["/drip", "/drip-gzip"])("times out on a body that never ends (%s)", async (path) => {
+    await expect(fetchPage(`${origin}${path}`, { ...options, timeoutMs: 200 }, deps)).rejects.toMatchObject({
+      code: "FETCH_FAILED",
+      message: expect.stringContaining("did not respond"),
+    });
   });
 
   it("times out", async () => {

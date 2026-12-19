@@ -33,7 +33,9 @@ Format: ID, date, decision, why, alternatives considered.
   block is found by type because thinking blocks can come first. Gemini sends
   the key in `x-goog-api-key` (never the URL) with
   `responseMimeType: application/json` and `responseJsonSchema`.
-  `llm.maxOutputTokens` (4000) is in `app.json`.
+  `app.json llm` adds `maxOutputTokens` (8000: thinking tokens count against
+  it on current Claude models) and `effort` (`"low"`, sent to Anthropic only;
+  `null` leaves it out for models that reject it).
 - The rate limit (fixed window, D-010) counts cache misses for URLs and pasted
   text, since both may spend LLM quota; sample ids, fixtures and cache hits are
   free. It is in memory, so each serverless instance counts separately: enough
@@ -43,8 +45,13 @@ Format: ID, date, decision, why, alternatives considered.
   normalised URL), so the demo URLs never trigger a real fetch.
 - The provider is injected through `ClassifyContext`; only `defaultDeps` and
   the fixtures script read env, so tests never call a real API. The fixtures
-  script loads `.env.local` with `@next/env` and stops if an LLM call fails,
-  rather than writing heuristic labels over LLM fixtures.
+  script loads `.env.local` with `@next/env`, waits `llm.fixturesPacingMs`
+  between LLM calls (free-tier quotas), and classifies every sample before
+  writing: if any LLM call fails, nothing is written. LLM output varies between
+  runs, so D-012's "reruns leave no diff" holds for heuristic fixtures only.
+  LLM fixtures will change the locked figures in
+  `tests/pipeline/demoAuction.test.ts`; update them, and supersede D-012's
+  $4.66 here, in the same commit.
 
 ## D-012 (2026-12-19) Phase 2 pipeline choices
 - Sample pages and fixtures reach the app through a generated module of static

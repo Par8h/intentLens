@@ -144,7 +144,8 @@ with no page context, suitability, exclusions and sensitivity cannot be.
 
 `taxonomy.json` has a `heuristic` block with the built-in classifier's tunables
 (see D-012); `app.json` has `maxTextChars`, `fetch.allowedPorts`,
-`fetch.minExtractedWords` and `llm.maxOutputTokens` (D-013).
+`fetch.minExtractedWords`, `llm.maxOutputTokens`, `llm.effort` and
+`llm.fixturesPacingMs` (D-013).
 
 Other config files (`app.json`, `taxonomy.json`, `experiment.json`) are validated
 by schemas in `src/core/configSchemas.ts`; their shape is defined by the committed

@@ -68,14 +68,24 @@ async function main(): Promise<void> {
   fs.mkdirSync(fixturesDir, { recursive: true });
   const rows: string[] = [];
 
-  for (const sample of samples) {
+  // Classify everything before writing anything: with an LLM, one failed call
+  // (often a free-tier quota) must not leave a mix of LLM and heuristic files.
+  const fixtures: ContextSignal[] = [];
+  for (const [i, sample] of samples.entries()) {
+    if (provider && i > 0) await new Promise((r) => setTimeout(r, config.app.llm.fixturesPacingMs));
     const signal = await classifyPage(sampleToInput(sample), { config, now: Date.now, provider });
-    // A failed LLM call must not silently replace good fixtures with heuristic ones.
-    if (provider && signal.source !== "llm") throw new Error(`${sample.id}: ${signal.fallbackReason ?? "LLM labelling failed"}`);
-    const fixture = toFixture(signal);
+    if (provider && signal.source !== "llm") {
+      throw new Error(`${sample.id}: ${signal.fallbackReason ?? "LLM labelling failed"}. No fixtures were written.`);
+    }
+    fixtures.push(toFixture(signal));
+  }
+
+  for (const [i, sample] of samples.entries()) {
+    const fixture = fixtures[i];
     const file = path.join(fixturesDir, `${sample.id}.json`);
     const existing = readExisting(file);
-    // Keep the old file when only timestamps would change, so reruns leave no diff.
+    // Keep the old file when only timestamps would change, so heuristic reruns
+    // leave no diff. LLM output varies between runs, so LLM reruns rewrite files.
     const same = existing && JSON.stringify(withoutRunFields(existing)) === JSON.stringify(withoutRunFields(fixture));
     if (!same) fs.writeFileSync(file, `${JSON.stringify(fixture, null, 2)}\n`);
 
