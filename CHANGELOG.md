@@ -2,6 +2,7 @@
 
 One line per change, newest first. Format: `YYYY-MM-DD  phase/area  what changed`.
 
+- 2026-12-20  backlog  Post-phase-7 backlog: "Find pages like this one" in the deal builder (TF-IDF + category cosine, tunables in deals.json `similarity`); POST /api/compare and a built-in vs AI labels card on the Analyzer (sample pages compare against their LLM fixture with no key); POST /api/export and "Download run (JSON)" (signal, contextual and control auctions, simulated experiment); optional Upstash Redis label cache behind `CacheStore` (memory in front, failures are misses, /api/health reports `cache`); D-020.
 - 2026-12-20  phase 7  Owner confirmed the deployed URL on a real phone in a private window; all Phase 7 checks pass.
 - 2026-12-20  phase 7  Error boundary at the root, global-error and not-found pages; postJson explains platform timeouts and gateway errors by status; README rewritten; full demo passed on the deployed URL with the key (desktop and 375 px) and with no key on a Vercel preview deployment (the key is production-only); D-019.
 - 2026-12-20  phase 6  Overview and How it works confirmed on https://intent-lens-hazel.vercel.app; the deployment reports llm "off", so the demo-mode banner shows there.

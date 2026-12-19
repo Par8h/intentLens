@@ -97,6 +97,11 @@ function crossCheck(c: Config): string[] {
     problems.push(`experiment: need minImpressions <= defaultImpressions <= maxImpressions (got ${minImpressions}, ${defaultImpressions}, ${maxImpressions})`);
   }
 
+  // The auction may make one remote cache read (D-020); it must fit inside the bid deadline.
+  if (c.app.cache.remote.timeoutMs >= c.auction.tmaxMs) {
+    problems.push(`app: cache.remote.timeoutMs (${c.app.cache.remote.timeoutMs}) must be below auction tmaxMs (${c.auction.tmaxMs})`);
+  }
+
   for (const tier1 of Object.keys(c.auction.floors.byTier1)) {
     if (!tier1s.has(tier1)) problems.push(`auction: floor for unknown tier1 "${tier1}"`);
   }

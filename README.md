@@ -37,6 +37,13 @@ other page uses the built-in classifier. With a key, pasted URLs and text are
 labelled by an LLM, and any LLM failure falls back to the built-in classifier
 with the reason shown.
 
+Also on the screens:
+- **Analyzer**: "Built-in vs AI labels" compares the two classifiers field by
+  field, and "Download run (JSON)" saves the signal, both auction modes and a
+  simulated experiment as one file.
+- **Deal builder**: "Find pages like this one" ranks similar sample pages by
+  shared words and categories, and can add a match's category to the deal.
+
 ## Run locally
 Needs Node.js 20 or newer.
 
@@ -62,8 +69,9 @@ GEMINI_API_KEY=your-key
 GEMINI_MODEL=model-id-from-ai-studio
 ```
 
-All variables are optional and listed in `docs/DEPLOY.md`. `/api/health` reports
-whether the LLM tier is configured.
+All variables are optional and listed in `docs/DEPLOY.md`, including the
+Upstash Redis pair that shares labels across serverless instances. `/api/health`
+reports whether the LLM tier is configured and which cache is in use.
 
 ## Deploy
 Vercel Hobby (free). Push to GitHub, import the repo in Vercel, deploy; no

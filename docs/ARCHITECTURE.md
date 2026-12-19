@@ -6,17 +6,18 @@
                  +-------------------- src/app (Next.js) --------------------+
  Browser  --->   |  pages: / /analyze /auction /deals /experiment /how-it-works |
                  |  api:   /api/analyze /api/auction /api/deals /api/experiment |
+                 |        /api/compare /api/export                           |
                  +---------------------------|-------------------------------+
                                              v
                  +----------------- src/pipeline (I/O) ----------------------+
                  | analyzePage: cache -> fetch+extract -> classify -> cache   |
                  | classify: fixture | heuristic | llm (provider adapter)     |
-                 | fetchPage (SSRF guard)  cache (LRU)  rateLimit             |
+                 | fetchPage (SSRF guard)  cache (LRU [+ Redis])  rateLimit   |
                  +---------------------------|-------------------------------+
                                              v
                  +----------------- src/core (pure logic) -------------------+
                  | contracts  url  taxonomy  targeting  auction  bidRequest   |
-                 | deals  experiment                                          |
+                 | deals  experiment  compareSignals  similarity  runExport   |
                  +-----------------------------------------------------------+
                          ^ reads validated config from src/lib/config.ts
                          | (config/*.json)   seed data: data/
@@ -53,6 +54,8 @@ reads a ContextSignal that already exists.
 │   │   ├── classify/rules/        # heuristic parts: categories, intent, sentiment, suitability, quality, extractors
 │   │   ├── generated/registry.ts  # static imports of samples + fixtures, written by `npm run fixtures`
 │   │   ├── fetchPage.ts  ssrf.ts  extract.ts  rateLimit.ts
+│   │   ├── cache.ts  redisStore.ts  signalStore.ts
+│   │   ├── compareClassifiers.ts  similarPages.ts  runExport.ts
 │   │   └── providers/{types,index,http,gemini,anthropic,mock}.ts
 │   └── lib/                   # config loader, env, random, http helpers
 └── tests/{core,pipeline}/
@@ -71,6 +74,10 @@ reads a ContextSignal that already exists.
 | `core/auction.ts` | first-price auction with floors, deal priority, contextual vs control mode | targeting |
 | `core/bidRequest.ts` | build an OpenRTB 2.6-style request from page + ContextSignal; computes the floor | contracts, taxonomy |
 | `core/deals.ts` | rules -> deal (deterministic ID), matching pages, reach estimate, seed-deal offers | taxonomy, text |
+| `core/featureContracts.ts` | zod schemas for the post-MVP features: run export, classifier comparison, similar pages | zod, contracts |
+| `core/compareSignals.ts` | field-by-field comparison of two labels for one page; agreement over single-value fields | taxonomy |
+| `core/similarity.ts` | TF-IDF term vectors + category vectors, cosine ranking, shared terms (no key needed) | text |
+| `core/runExport.ts` | assemble a run export (signal, both auction modes, experiment) and its file name | featureContracts |
 | `core/experiment.ts` | seeded A/B simulation, metrics, 95% CIs, z-test verdict | auction, bidRequest, deals, lib/random |
 | `pipeline/fetchPage.ts` | safe fetch: http(s) only, ports 80/443, public IPs only (checked inside the socket's DNS lookup and on every redirect), 6 s deadline, 2 MB cap, HTML only | ssrf, node:http(s) |
 | `pipeline/ssrf.ts` | blocklist of private, loopback, link-local/metadata, CGNAT, multicast and reserved ranges (IPv4, IPv6, mapped) | node:net |
@@ -84,6 +91,11 @@ reads a ContextSignal that already exists.
 | `pipeline/samples.ts` | validated sample pages and fixtures from the generated registry; `fixturePages()` pairs each sample with its fixture for deals and the experiment | core/contracts |
 | `pipeline/dealBuilder.ts` | deal builder: validate category refs, `buildDeal` over fixture pages, reasons for left-out pages, seed-deal lookup | core/deals, core/taxonomy, samples |
 | `pipeline/experimentRun.ts` | experiment: check N against `experiment.json` bounds, run `runExperiment` over fixture pages | core/experiment, samples |
+| `pipeline/compareClassifiers.ts` | heuristic run + LLM label from fixture, cache or a live call (or the reason there is none); never writes the cache | analyzePage, classify, core/compareSignals |
+| `pipeline/similarPages.ts` | similar pages for every sample, from fixtures and sample text; computed at build time for the deal builder | core/similarity, samples |
+| `pipeline/runExport.ts` | recompute a run from a client signal: contextual + control auction, simulated experiment | pageAuction, experimentRun, core/runExport |
+| `pipeline/redisStore.ts` | `UpstashRedisStore` (REST over fetch, timeout, schema-checked reads, never throws) and `TieredStore` (memory in front of Redis) | cache, lib/env |
+| `pipeline/signalStore.ts` | picks memory or memory+Redis from env and `app.json` `cache.remote`; reports the kind for /api/health | redisStore, lib/env |
 | `pipeline/inputError.ts` | `PipelineInputError` (code + message) that routes map to the error envelope | core/contracts |
 | `pipeline/rateLimit.ts` | fixed window per IP for live analyses (URL fetches, pasted text) | none |
 | `lib/config.ts` | load and validate `config/*.json` once, plus cross-file checks | zod, core/configSchemas, core/deals |
@@ -121,6 +133,23 @@ reads a ContextSignal that already exists.
 `pipeline/dealBuilder.ts` and `pipeline/experimentRun.ts`; neither reads the
 cache, fetches or classifies, so results are identical on every instance.
 
+**Compare** (`/api/compare`): same input as Analyze. Runs the heuristic on the
+page text; the LLM side is the sample's fixture, else a cached LLM label, else a
+live LLM call when configured, else a reason. Charges the rate limit like a
+live analysis; never writes the cache.
+
+**Export** (`/api/export`): takes the client's signal, runs the auction in both
+modes and the simulated experiment, and returns one `RunExport`. No fetch, no
+model; the same inputs give the same file apart from `exportedAt`.
+
+**Similar pages**: the deals page calls `similarPagesBySample()` at build time
+(fixtures + sample text + `deals.json` `similarity`) and passes the lists as props.
+
+**Shared cache (optional)**: `sharedSignalCache()` is memory only, or memory in
+front of Upstash Redis when its env vars are set. Analyze reads and writes both;
+the auction reads memory, then at most one Redis GET bounded by
+`cache.remote.timeoutMs` (D-020).
+
 ## 5. Tiered classification (the cost story)
 - Tier 0: fixture / cache (free, instant)
 - Tier 1: heuristic keyword + cue scoring from `taxonomy.json` (free, ~5 ms)
@@ -147,10 +176,15 @@ Tier 2 would run only for high-traffic or ambiguous pages.
 | Change the domain fallback signal | `config/auction.json` `domainFallback` | `core/domainFallback.ts` |
 | Change look and feel | `src/components/` (`ui/PageHeader.tsx` for page titles), `@theme` tokens in `src/app/globals.css` (Tailwind v4) | logic |
 | Change limits/timeouts/feature flags | `config/app.json` | code |
+| Tune "find pages like this one" | `config/deals.json` `similarity` | `core/similarity.ts` |
+| Turn the shared Redis cache on or off | env vars (DEPLOY.md), `config/app.json` `cache.remote` | callers |
+| Change what a run export contains | `core/featureContracts.ts` + `core/runExport.ts` + `docs/DATA_CONTRACTS.md` | routes |
 
 ## 7. Extension points kept open on purpose
 - `Classifier` interface: add an embedding classifier later without changing routes.
 - `LlmProvider` interface: swap Gemini for Anthropic, OpenAI or a local model.
-- `cache.ts` has a `CacheStore` interface; an Upstash Redis store can replace the
-  in-memory store without touching callers (serverless instances do not share memory).
+- `cache.ts` has a `CacheStore` interface; `redisStore.ts` implements it for
+  Upstash Redis without touching callers (serverless instances do not share memory).
+- `core/similarity.ts` builds a term vector per page; a neural embedding model
+  could produce that vector instead, behind the same ranking code.
 - `contracts.ts` versioned with `schemaVersion` so fixtures can be regenerated safely.

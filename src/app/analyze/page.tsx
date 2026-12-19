@@ -19,7 +19,16 @@ export default function Page() {
       </PageHeader>
       {/* useSearchParams needs a Suspense boundary under Cache Components (D-008). */}
       <Suspense>
-        <Analyzer samples={samples} allowLiveFetch={config.app.allowLiveFetch} maxTextChars={config.app.maxTextChars} />
+        <Analyzer
+          samples={samples}
+          allowLiveFetch={config.app.allowLiveFetch}
+          maxTextChars={config.app.maxTextChars}
+          exportDefaults={{
+            geo: config.app.defaultGeo,
+            impressions: config.experiment.defaultImpressions,
+            seed: config.experiment.defaultSeed,
+          }}
+        />
       </Suspense>
     </section>
   );

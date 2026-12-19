@@ -8,6 +8,8 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["tests/**/*.test.ts"],
+    // Blank means unset (lib/env.ts): tests never reach a real shared cache, even if a developer's shell has credentials.
+    env: { UPSTASH_REDIS_REST_URL: "", UPSTASH_REDIS_REST_TOKEN: "", KV_REST_API_URL: "", KV_REST_API_TOKEN: "" },
     coverage: {
       provider: "v8",
       include: ["src/core/**/*.ts"],

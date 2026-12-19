@@ -78,7 +78,7 @@ Rules for Claude Code:
 ---
 
 ## Backlog (only after Phase 7)
-- [ ] Embedding similarity: "find pages like this one" in the deal builder
-- [ ] Heuristic vs LLM side-by-side on the analyzer
-- [ ] Persistent cache via Upstash Redis free tier (`CacheStore` implementation)
-- [ ] Export a run (analysis + auction + experiment) as JSON
+- [x] Embedding similarity: "find pages like this one" in the deal builder (word-based TF-IDF + category vectors, no key; D-020)
+- [x] Heuristic vs LLM side-by-side on the analyzer (works on samples with no key)
+- [x] Persistent cache via Upstash Redis free tier (`CacheStore` implementation; tested against a fake REST endpoint, not yet a live database)
+- [x] Export a run (analysis + auction + experiment) as JSON

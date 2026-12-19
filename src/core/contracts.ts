@@ -276,6 +276,8 @@ export type ExperimentRequest = z.infer<typeof ExperimentRequestSchema>;
 export const HealthSchema = z.object({
   status: z.literal("up"),
   llm: z.enum(["configured", "off"]),
+  // "redis" when the shared Upstash store is configured (D-020).
+  cache: z.enum(["memory", "redis"]),
   version: z.string().min(1),
 });
 export type Health = z.infer<typeof HealthSchema>;

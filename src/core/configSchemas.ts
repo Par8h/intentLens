@@ -49,6 +49,12 @@ export const AppConfigSchema = configObject({
     ttlSecondsBySection: z
       .record(z.string(), positiveInt)
       .refine((r) => "default" in r, "ttlSecondsBySection needs a \"default\" entry"),
+    remote: configObject({
+      enabled: z.boolean(),
+      // Bounds what a slow store can add to an analysis or an auction (D-020).
+      timeoutMs: positiveInt,
+      keyPrefix: z.string().regex(/^[a-z0-9-]+$/),
+    }),
   }),
   lowConfidenceThreshold: unit,
   maxTextChars: positiveInt,
@@ -211,5 +217,15 @@ export const DealsConfigSchema = configObject({
     .record(iso3, unit)
     .refine((g) => Object.values(g).reduce((a, b) => a + b, 0) <= 1 + 1e-9, "geoShare values must sum to at most 1"),
   seedDeals: z.array(configObject({ name: z.string().min(1), rules: DealRulesSchema })),
+  similarity: configObject({
+    textWeight: z.number().min(0),
+    categoryWeight: z.number().min(0),
+    maxResults: positiveInt,
+    minScore: unit,
+    minTermLength: positiveInt,
+    sharedTermsShown: z.number().int().min(0),
+    // Filler words a page can share with any other; IDF handles words on every page.
+    stopwords: z.array(z.string().min(1)),
+  }).refine((s) => s.textWeight + s.categoryWeight > 0, "similarity: textWeight + categoryWeight must be above 0"),
 });
 export type DealsConfig = z.infer<typeof DealsConfigSchema>;

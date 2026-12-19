@@ -3,6 +3,56 @@
 Add new decisions at the top. Never delete one; mark it superseded.
 Format: ID, date, decision, why, alternatives considered.
 
+## D-020 (2026-12-20) Backlog: similar pages, classifier comparison, run export, shared cache
+- **No ContextSignal change.** New shapes live in `src/core/featureContracts.ts`,
+  so `schemaVersion` stays 1 and the committed LLM fixtures (and every figure the
+  Overview quotes) are untouched.
+- **"Find pages like this one" is lexical, not a neural embedding.** A TF-IDF
+  vector (IDF = ln(N/df), so words on every page drop out, plus a config stopword
+  list) over page text, keywords and entities, blended with a confidence-weighted
+  category vector, compared by cosine. Why: it must work with no API key, is
+  deterministic, and with eight pages a neural model adds cost without showing
+  more. The UI says so. Similarity is computed at build time in the deals page
+  (fixtures and config only), so there is no route. Each match shows its
+  suitability tier: Goa's nearest page is the medium-risk emergency-landing story,
+  which makes the point that similar is not safe. Alternative: Gemini or
+  Anthropic embeddings (rejected as default: key required; the term vector in
+  `core/similarity.ts` is the seam where one would plug in).
+- **Heuristic vs LLM comparison** (`POST /api/compare`) runs the heuristic fresh
+  and takes the LLM side from, in order: the sample's fixture (labelled by an LLM
+  when it carries `model`, D-015), a cached LLM label, a live call, or a reason.
+  So it works on samples with no key. URL and text compares charge the rate limit
+  like an analysis (a sample's own URL does not); the route never writes the
+  cache, because a comparison is a look, not a label for the auction.
+- **Run export** (`POST /api/export`) recomputes from the client's signal (D-010)
+  rather than bundling whatever the browser last saw: the file is reproducible
+  (same inputs, same file apart from `exportedAt`), works across instances, and
+  carries `simulated: true` and a note, since it travels without the UI.
+- **Shared cache on Upstash Redis, optional.** Supersedes D-003 in part: still no
+  database to set up; with no env vars the app is unchanged. When
+  `UPSTASH_REDIS_REST_URL`/`TOKEN` (or Vercel's `KV_REST_API_*`) are set,
+  `sharedSignalCache()` becomes memory in front of Redis. REST over `fetch`, no
+  SDK. Every failure (HTTP error, Redis error, timeout after
+  `app.json` `cache.remote.timeoutMs`, a value failing `ContextSignalSchema`) is a
+  miss, never a failed request. Keys carry the schema version.
+- **Auction rule reworded** (CLAUDE.md rule 4, refines D-004): the auction still
+  never fetches a page or calls a model; it may now make one bounded Redis GET
+  after a memory miss. That single key-value read is what a real bid path does,
+  and the timeout caps what it can add: `cache.remote.timeoutMs` is 50 ms and the
+  build fails unless it is below `auction.tmaxMs`. On a remote hit `TieredStore`
+  copies the label into local memory with the signal's full TTL (the remaining
+  remote TTL is not known), so the auction now writes local memory, never Redis.
+  Alternative: auction reads memory only
+  (rejected: the shared store would then never help the auction across instances,
+  which is the reason to have it).
+- With Redis on, labels made from pasted text (summary, keywords, entities) are
+  shared across instances and visitors until their TTL ends, keyed by a hash of
+  the text. Acceptable for a demo with fictional or public text; DEPLOY.md says so.
+- Similar pages show a "Sensitive topic" badge, and the add button says so,
+  because the deal rules filter on suitability, not sensitivity.
+- Not verified against a live Upstash database (no account in this project);
+  tested against a fake REST endpoint, including failures and timeouts.
+
 ## D-019 (2026-12-20) Phase 7 hardening and handover
 - One error boundary at the root (`src/app/error.tsx`) covers every page: it
   renders inside the root layout, so the nav and footer stay usable and the
@@ -350,11 +400,13 @@ Mirrors the production idea of cheap models for the long tail and LLMs for
 high-value pages. Alternative: LLM only (fragile, costly).
 
 ## D-004 (2026-12-19) Auction path reads only pre-computed signals
+Refined by D-020: the read may include one bounded Redis GET when the shared cache is configured.
 Why: real auctions allow ~100 ms; classification cannot happen at bid time.
 Unseen URLs get a domain-level fallback signal. Alternative: classify on demand
 in the auction (unrealistic, and it would hide the key design point).
 
 ## D-003 (2026-12-19) No database; JSON config and committed fixtures
+Partly superseded by D-020: an optional Upstash Redis label cache, off unless its env vars are set.
 Why: zero setup, free hosting, easy edits by a PM. Alternative: Postgres or
 Redis (adds accounts, secrets and failure modes with no demo benefit).
 

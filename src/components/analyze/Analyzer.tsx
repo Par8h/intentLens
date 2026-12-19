@@ -9,14 +9,16 @@ import { saveLastSignal } from "../lastAnalysis";
 import { Card, ErrorBox, Spinner } from "../ui/primitives";
 import { JsonView } from "../ui/JsonView";
 import { AnalyzerInput, type SampleOption } from "./AnalyzerInput";
+import { ClassifierComparison } from "./ClassifierComparison";
+import { ExportRunButton, type ExportDefaults } from "./ExportRunButton";
 import { SignalCard } from "./SignalCard";
 import { SourceBadges } from "./SourceBadges";
 
-type Props = { samples: SampleOption[]; allowLiveFetch: boolean; maxTextChars: number };
+type Props = { samples: SampleOption[]; allowLiveFetch: boolean; maxTextChars: number; exportDefaults: ExportDefaults };
 
 type Pending = { req: AnalyzeRequest; n: number };
 
-export function Analyzer({ samples, allowLiveFetch, maxTextChars }: Props) {
+export function Analyzer({ samples, allowLiveFetch, maxTextChars, exportDefaults }: Props) {
   const params = useSearchParams();
   // Deep link from the Overview demo: /analyze?sample=goa-beach-stays
   const [pending, setPending] = useState<Pending | null>(() => {
@@ -91,6 +93,14 @@ export function Analyzer({ samples, allowLiveFetch, maxTextChars }: Props) {
               )}
             </Card>
           </div>
+          {!busy && pending && (
+            <div className="mt-4 space-y-4">
+              <ClassifierComparison request={pending.req} />
+              <Card title="Export">
+                <ExportRunButton signal={state.data.signal} defaults={exportDefaults} />
+              </Card>
+            </div>
+          )}
         </div>
       )}
     </div>

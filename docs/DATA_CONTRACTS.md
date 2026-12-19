@@ -143,8 +143,17 @@ with no page context, suitability, exclusions and sensitivity cannot be.
 {
   geoShare: Record<string, number>;   // ISO-3 -> share of page traffic; sum <= 1
   seedDeals: { name: string; rules: DealRules }[];
+  similarity: {                       // "Find pages like this one" (D-020)
+    textWeight: number; categoryWeight: number;   // relative weights, sum > 0
+    maxResults: number; minScore: number;         // minScore 0..1
+    minTermLength: number; sharedTermsShown: number;
+    stopwords: string[];
+  };
 }
 ```
+
+`app.json` `cache.remote` holds `{ enabled: boolean; timeoutMs: number; keyPrefix: string }`
+for the optional Upstash Redis store (D-020).
 
 `taxonomy.json` has a `heuristic` block with the built-in classifier's tunables
 (see D-012); `app.json` has `maxTextChars`, `fetch.allowedPorts`,
@@ -274,6 +283,62 @@ BAD_INPUT. `geo` defaults to `app.defaultGeo`. The response data is an
   }>;
   lift: { ctr: number | null; cvr: number | null; ecpm: number | null }; // relative, 0.18 = +18%; null if control is 0
   verdict: string;                                    // plain language, significance from a two-proportion z-test
+}
+```
+
+## Health (data of GET /api/health)
+```ts
+{ status: "up"; llm: "configured" | "off"; cache: "memory" | "redis"; version: string }
+```
+
+## Post-MVP contracts (src/core/featureContracts.ts, D-020)
+None of these changes ContextSignal, so `schemaVersion` stays 1.
+
+### ExportRequest (body of POST /api/export)
+```ts
+{ signal: ContextSignal; geo?: string; impressions?: number; seed?: number }   // strict; defaults: app.defaultGeo, experiment.json
+```
+
+### RunExport (data of /api/export, also the downloaded file)
+```ts
+{
+  kind: "intentlens-run"; exportVersion: 1; schemaVersion: 1; appVersion: string;
+  exportedAt: string;            // ISO; the only field that differs between exports of the same inputs
+  simulated: true; note: string; // the file carries its own "simulated" label
+  inputs: { page: { url: string; title: string }; geo: string; impressions: number; seed: number };
+  summary: {
+    contextualClearingCpm: number | null; controlClearingCpm: number | null;
+    contextualWinner: string | null; controlWinner: string | null;
+    ctrLift: number | null; verdict: string;
+  };
+  signal: ContextSignal;
+  auction: { contextual: AuctionResponse; control: AuctionResponse };
+  experiment: ExperimentResult;
+}
+```
+
+### CompareRequest / CompareResponse (POST /api/compare)
+The request is the same union as `AnalyzeRequest`.
+```ts
+{
+  heuristic: ContextSignal;                  // built-in classifier, run fresh
+  llm: ContextSignal | null;                 // null when no LLM label exists or could be made
+  llmFrom: "fixture" | "cache" | "live" | null;
+  llmUnavailableReason: string | null;
+  fields: { field: string; label: string; heuristic: string; llm: string; agree: boolean | null }[]; // agree null = list overlap
+  agreement: { agreed: number; total: number } | null;   // single-value fields only
+}
+```
+URL (other than a sample's own) and text count against the rate limit. The
+route never writes the cache.
+
+### SimilarPage (deal builder props, computed at build time)
+```ts
+{
+  sampleId: string; title: string; score: number;   // 0..1, blended cosine
+  sharedTerms: string[];
+  topCategory: { id: string; name: string; tier1: string };
+  suitability: SuitabilityTier; sensitive: boolean; intent: IntentStage;
 }
 ```
 

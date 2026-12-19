@@ -3,6 +3,8 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { DealBuilder } from "@/components/deals/DealBuilder";
 import type { CategoryGroup } from "@/components/deals/types";
 import { config } from "@/lib/config";
+import { similarPagesBySample } from "@/pipeline/similarPages";
+import { samplePages } from "@/pipeline/samples";
 
 export const metadata: Metadata = { title: "Deal builder" };
 
@@ -34,6 +36,10 @@ export default function Page() {
         geos={geos}
         seedRules={seed?.rules ?? { categories: [], intentStages: [], maxSuitability: "low_risk", geo: [] }}
         seedName={seed?.name ?? ""}
+        // Start from the Goa page: its nearest neighbour is a medium-risk news story, which shows why similarity is not safety.
+        pages={[...samplePages].sort((a, b) => Number(b.id === "goa-beach-stays") - Number(a.id === "goa-beach-stays")).map((s) => ({ sampleId: s.id, title: s.title }))}
+        similar={similarPagesBySample()}
+        minSimilarity={config.deals.similarity.minScore}
       />
     </section>
   );

@@ -56,6 +56,20 @@ describe("invalid config fails loudly", () => {
     expect(() => parseConfig(raw)).toThrow(/fallbackCategoryId "general\.misc"/);
   });
 
+  it("rejects a remote cache timeout that does not fit inside the auction deadline", () => {
+    const raw = cloneRaw();
+    (((raw.app as Json).cache as Json).remote as Json).timeoutMs = 200;
+    expect(() => parseConfig(raw)).toThrow(/cache\.remote\.timeoutMs \(200\) must be below auction tmaxMs \(200\)/);
+  });
+
+  it("rejects similarity weights that are both zero", () => {
+    const raw = cloneRaw();
+    const sim = (raw.deals as Json).similarity as Json;
+    sim.textWeight = 0;
+    sim.categoryWeight = 0;
+    expect(() => parseConfig(raw)).toThrow(/textWeight \+ categoryWeight/);
+  });
+
   it("rejects a domain fallback category missing from the taxonomy", () => {
     const raw = cloneRaw();
     ((raw.auction as Json).domainFallback as Json).categoryId = "general.misc";

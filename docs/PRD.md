@@ -29,6 +29,10 @@ proven with holdout tests.
    intent stage with rationale, sentiment, suitability tier and flags, quality
    score, entities, keywords, summary. Shows which tier produced it
    (fixture / heuristic / LLM), latency and cache status. A "show JSON" toggle.
+   "Built-in vs AI labels" compares the two classifiers field by field (sample
+   pages use their pre-computed AI label, so this works with no key). "Download
+   run (JSON)" saves the signal, both auction modes and a simulated experiment
+   as one file.
 3. **Auction simulator** (`/auction`): choose a page and a mode (contextual vs
    control). Shows the OpenRTB-style bid request with context fields filled, every
    campaign with eligible/ineligible and the reasons, relevance score, bid, the
@@ -36,6 +40,8 @@ proven with holdout tests.
 4. **Deal builder** (`/deals`): set rules (categories, intent stages, minimum
    suitability, geo). Shows matching sample pages, estimated daily reach
    (simulated), a deterministic deal ID, and the `pmp` snippet a DSP would see.
+   "Find pages like this one" ranks the other sample pages by similarity (shared
+   distinctive words and categories) and can add a match's category to the rules.
 5. **Experiment** (`/experiment`): seeded simulation of N impressions split into
    treatment (contextual) and control. Shows CTR and CVR with 95% confidence
    intervals, eCPM, fill rate, coverage, lift and a plain-language verdict. Seed and N
@@ -63,9 +69,11 @@ finance, autos, health-adjacent news, sports, tech, food and a hard-news story;
 tier or Anthropic); live URL fetch with SSRF guard; in-memory cache; seeded
 experiment simulator; free Vercel deployment.
 
-**Nice to have (only after MVP checks pass):** embedding-based "find pages like
-this one"; side-by-side heuristic vs LLM comparison; export of a run as JSON;
-dark mode.
+**Built after the MVP (backlog, D-020):** "find pages like this one" (word-based
+vectors, no key needed); side-by-side heuristic vs LLM comparison; export of a
+run as JSON; optional shared label cache on Upstash Redis.
+
+**Nice to have:** neural embeddings for similarity (behind an API key); dark mode.
 
 **Out of scope:** real bidding, real DSP connections, user identity of any kind,
 databases, authentication, video/CTV, non-English pages.

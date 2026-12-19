@@ -33,7 +33,7 @@ describe("apiEnvelope", () => {
   const schema = apiEnvelope(HealthSchema);
 
   it("accepts success and error shapes", () => {
-    expect(schema.parse({ ok: true, data: { status: "up", llm: "off", version: "0.1.0" } }).ok).toBe(true);
+    expect(schema.parse({ ok: true, data: { status: "up", llm: "off", cache: "memory", version: "0.1.0" } }).ok).toBe(true);
     expect(schema.parse({ ok: false, error: { code: "NOT_FOUND", message: "x" } }).ok).toBe(false);
   });
 

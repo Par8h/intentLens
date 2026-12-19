@@ -18,6 +18,11 @@ const EnvSchema = z.object({
   ANTHROPIC_API_KEY: optionalString,
   ANTHROPIC_MODEL: optionalString,
   APP_VERSION: optionalString,
+  // Shared label cache (D-020). Vercel's Upstash integration names them KV_REST_API_*.
+  UPSTASH_REDIS_REST_URL: optionalString,
+  UPSTASH_REDIS_REST_TOKEN: optionalString,
+  KV_REST_API_URL: optionalString,
+  KV_REST_API_TOKEN: optionalString,
 });
 
 export type Env = z.infer<typeof EnvSchema>;
@@ -39,4 +44,19 @@ export function configuredProvider(env: Env, llmEnabled: boolean): LlmProviderNa
 
 export function appVersion(env: Env): string {
   return env.APP_VERSION ?? pkg.version;
+}
+
+export type RedisCredentials = { url: string; token: string };
+
+/** REST credentials for the shared cache, or null (memory only) when off, incomplete or not https. */
+export function redisCredentials(env: Env, remoteEnabled: boolean): RedisCredentials | null {
+  if (!remoteEnabled) return null;
+  const pairs: [string | undefined, string | undefined][] = [
+    [env.UPSTASH_REDIS_REST_URL, env.UPSTASH_REDIS_REST_TOKEN],
+    [env.KV_REST_API_URL, env.KV_REST_API_TOKEN],
+  ];
+  for (const [url, token] of pairs) {
+    if (url && token && url.startsWith("https://")) return { url: url.replace(/\/+$/, ""), token };
+  }
+  return null;
 }

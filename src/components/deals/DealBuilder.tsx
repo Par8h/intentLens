@@ -2,18 +2,28 @@
 
 import { useEffect, useState } from "react";
 import { DealResponseSchema, type DealResponse, type DealRules } from "@/core/contracts";
+import type { SimilarPage } from "@/core/featureContracts";
 import { errorTitle, postJson, type ApiResult } from "../api";
 import { ErrorBox, Spinner } from "../ui/primitives";
 import { DealResult } from "./DealResult";
 import { DealRulesForm } from "./DealRulesForm";
+import { SimilarPages } from "./SimilarPages";
 import type { CategoryGroup, GeoOption } from "./types";
 
-type Props = { groups: CategoryGroup[]; geos: GeoOption[]; seedRules: DealRules; seedName: string };
+type Props = {
+  groups: CategoryGroup[];
+  geos: GeoOption[];
+  seedRules: DealRules;
+  seedName: string;
+  pages: { sampleId: string; title: string }[];
+  similar: Record<string, SimilarPage[]>;
+  minSimilarity: number;
+};
 
 // Typing a name should not send a request per keystroke.
 const DEBOUNCE_MS = 250;
 
-export function DealBuilder({ groups, geos, seedRules, seedName }: Props) {
+export function DealBuilder({ groups, geos, seedRules, seedName, pages, similar, minSimilarity }: Props) {
   const [rules, setRules] = useState<DealRules>(seedRules);
   const [name, setName] = useState(seedName);
   // Results remember which request they answer, so "busy" is derived, not stored.
@@ -60,6 +70,7 @@ export function DealBuilder({ groups, geos, seedRules, seedName }: Props) {
           <DealResult data={result.data} />
         </div>
       )}
+      <SimilarPages pages={pages} similar={similar} minScore={minSimilarity} rules={rules} onRules={setRules} />
     </div>
   );
 }

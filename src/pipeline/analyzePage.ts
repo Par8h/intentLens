@@ -3,7 +3,7 @@ import { fnv1a, normalizeText } from "@/core/text";
 import { domainOf, InvalidUrlError, normalizeUrl } from "@/core/url";
 import { config as appConfig, type Config } from "@/lib/config";
 import { getEnv } from "@/lib/env";
-import { MemoryLruStore, type CacheStore } from "./cache";
+import type { CacheStore } from "./cache";
 import { classifyPage } from "./classify";
 import type { ClassifyInput } from "./classify/types";
 import { extractArticle } from "./extract";
@@ -11,6 +11,7 @@ import { FetchError, fetchPage, type FetchedPage } from "./fetchPage";
 import { providerFromEnv, type LlmProvider } from "./providers";
 import { FixedWindowLimiter } from "./rateLimit";
 import { sampleToInput } from "./sampleInput";
+import { buildSignalStore } from "./signalStore";
 import { bundledSamples, type SampleSource } from "./samples";
 
 export type AnalyzeInput = { sampleId: string } | { url: string } | { text: string; title?: string };
@@ -44,9 +45,9 @@ const PASTED_TITLE = "Pasted text";
 let sharedCache: CacheStore | undefined;
 let sharedLimiter: FixedWindowLimiter | undefined;
 
-/** The instance-wide signal cache; the auction route reads the same store (D-004). */
+/** The instance-wide signal cache; the auction route reads the same store (D-004, D-020). */
 export function sharedSignalCache(): CacheStore {
-  sharedCache ??= new MemoryLruStore(appConfig.app.cache.maxEntries);
+  sharedCache ??= buildSignalStore(getEnv(), appConfig.app);
   return sharedCache;
 }
 
@@ -72,12 +73,13 @@ export function pastedTextInput(text: string, title: string | undefined): Classi
   return { url: id, normalizedUrl: id, domain: PASTED_DOMAIN, title: cleanTitle, text };
 }
 
-type Plan =
+export type Plan =
   | { kind: "sample"; classify: ClassifyInput; sampleId: string }
   | { kind: "text"; classify: ClassifyInput }
   | { kind: "url"; url: string; normalizedUrl: string; sampleId?: string };
 
-function planFor(input: AnalyzeInput, deps: AnalyzeDeps): Plan {
+/** Validates the input and says what kind of work it needs; throws AnalyzeError on bad input. */
+export function planFor(input: AnalyzeInput, deps: AnalyzeDeps): Plan {
   if ("sampleId" in input) {
     const sample = deps.samples.getSample(input.sampleId);
     if (!sample) throw new AnalyzeError("NOT_FOUND", `No sample page with id "${input.sampleId}"`);
@@ -102,7 +104,7 @@ function planFor(input: AnalyzeInput, deps: AnalyzeDeps): Plan {
   return { kind: "text", classify: pastedTextInput(text, input.title) };
 }
 
-async function fetchInput(plan: Extract<Plan, { kind: "url" }>, deps: AnalyzeDeps): Promise<ClassifyInput> {
+export async function fetchInput(plan: Extract<Plan, { kind: "url" }>, deps: AnalyzeDeps): Promise<ClassifyInput> {
   try {
     const page = await deps.fetchHtml(plan.url);
     const max = deps.config.app.maxTextChars;
@@ -119,6 +121,18 @@ async function fetchInput(plan: Extract<Plan, { kind: "url" }>, deps: AnalyzeDep
   } catch (err) {
     if (err instanceof FetchError) throw new AnalyzeError(err.code, err.message);
     throw err;
+  }
+}
+
+/** Counts one live analysis (URL fetch or pasted text) against the client's limit. */
+export function chargeLiveAnalysis(deps: Pick<AnalyzeDeps, "limiter" | "config">, clientIp: string): void {
+  const decision = deps.limiter.hit(clientIp);
+  if (!decision.allowed) {
+    const { maxLiveAnalyses, windowSeconds } = deps.config.app.rateLimit;
+    throw new AnalyzeError(
+      "RATE_LIMITED",
+      `Limit of ${maxLiveAnalyses} live analyses per ${windowSeconds / 60} minutes reached. Try again in ${decision.retryAfterSeconds} s, or pick a sample page.`,
+    );
   }
 }
 
@@ -155,14 +169,7 @@ export async function analyzePage(
   if (plan.kind === "sample") {
     classify = plan.classify;
   } else {
-    const decision = deps.limiter.hit(clientIp);
-    if (!decision.allowed) {
-      const { maxLiveAnalyses, windowSeconds } = deps.config.app.rateLimit;
-      throw new AnalyzeError(
-        "RATE_LIMITED",
-        `Limit of ${maxLiveAnalyses} live analyses per ${windowSeconds / 60} minutes reached. Try again in ${decision.retryAfterSeconds} s, or pick a sample page.`,
-      );
-    }
+    chargeLiveAnalysis(deps, clientIp);
     classify = plan.kind === "url" ? await fetchInput(plan, deps) : plan.classify;
   }
 

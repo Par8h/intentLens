@@ -66,11 +66,25 @@ idle (slow first load). Vercel remains the default because it needs no config.
 | `ANTHROPIC_API_KEY` | | Anthropic key |
 | `ANTHROPIC_MODEL` | copy from Anthropic docs | Claude model ID |
 | `APP_VERSION` | `0.1.0` | Shown in /api/health |
+| `UPSTASH_REDIS_REST_URL` | `https://<name>.upstash.io` | Optional shared label cache (must be https) |
+| `UPSTASH_REDIS_REST_TOKEN` | | Its REST token |
+| `KV_REST_API_URL` / `KV_REST_API_TOKEN` | | Same, under the names Vercel's Upstash integration sets |
+
+### Turning on the shared cache (optional, free)
+1. Create a free Redis database at upstash.com (or add the Upstash integration
+   from the Vercel Marketplace, which sets the `KV_REST_API_*` variables for you).
+2. Copy the REST URL and token into the project's environment variables.
+3. Redeploy. `/api/health` then reports `"cache": "redis"`.
+With nothing set, or `app.json` `cache.remote.enabled` false, the app uses the
+in-memory cache as before. A Redis error or a read slower than
+`cache.remote.timeoutMs` counts as a cache miss, never a failed request (D-020).
+Labels made from pasted text are then shared across visitors until their TTL
+ends, so do not paste private text into a deployment with the shared cache on.
 
 ## Known serverless behaviour
 - Each function instance has its own memory, so the in-memory cache is per
-  instance and resets on cold starts. Fixtures cover the demo; Upstash Redis
-  (free tier) is the backlog item if persistence is ever needed.
+  instance and resets on cold starts. Fixtures cover the demo. Set the Upstash
+  variables above to share labels across instances and cold starts.
 - API routes run on Node.js because `cacheComponents` is on. Do not add
   `export const runtime`: Cache Components rejects it (see DECISIONS D-008).
 - `.npmrc` sets `legacy-peer-deps=true`. Vercel reads it, so its install matches

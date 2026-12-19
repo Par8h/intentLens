@@ -33,6 +33,12 @@
       "default": 86400,
       "food": 604800,
       "travel": 86400
+    },
+    "remote": {
+      "_note": "Shared label store (Upstash Redis REST). Used only when UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN (or KV_REST_API_URL/KV_REST_API_TOKEN) are set and enabled is true. Any error or timeout is a cache miss. timeoutMs must stay below auction.json tmaxMs, because the auction may make one remote read.",
+      "enabled": true,
+      "timeoutMs": 50,
+      "keyPrefix": "intentlens"
     }
   },
   "lowConfidenceThreshold": 0.45,

@@ -39,8 +39,10 @@ without API keys, and explain itself.
 3. Classifiers sit behind one interface (`Classifier` in `src/pipeline/classify/types.ts`).
    LLM providers sit behind one interface (`LlmProvider`). Adding a provider or
    classifier must not touch callers.
-4. The auction path never calls a model or the network. It reads a ContextSignal
-   that was computed beforehand (this mirrors the real latency rule).
+4. The auction path never calls a model or fetches a page. It reads a ContextSignal
+   that was computed beforehand (this mirrors the real latency rule). Its only I/O
+   is the label-store read: memory, then at most one bounded Redis GET when the
+   shared cache is configured (D-020).
 5. Graceful degradation is mandatory: LLM missing, quota hit, timeout or bad JSON
    -> fall back to the heuristic classifier and say so in the UI (`source` field).
 6. Every API route validates input and output with the zod schemas and returns
