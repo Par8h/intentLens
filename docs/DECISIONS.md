@@ -13,7 +13,9 @@ Format: ID, date, decision, why, alternatives considered.
   weight, category share and saturation, fallback category, intent minimum hits
   and stage weights, sentiment smoothing and cut-offs, keyword/entity limits,
   stopwords, place prepositions) plus `qualityRules.baseScore`/`lengthPoints`.
-  `app.json` gains `maxTextChars` for pasted text.
+  `app.json` gains `maxTextChars` for pasted text. Intent confidence reuses
+  `shareWeight`; `noIntentConfidence*` and `qualityRules.shortBelowWords` keep
+  the remaining thresholds out of code.
 - Category confidence = `shareWeight` x share of all keyword hits + (1 -
   `shareWeight`) x min(1, hits / `categorySaturationHits`). Share alone would
   make one stray hit look certain; hits alone would ignore competing topics.
@@ -35,6 +37,10 @@ Format: ID, date, decision, why, alternatives considered.
 - `POST /api/analyze` takes `AnalyzeRequestSchema` (added to contracts): exactly
   one of `sampleId`, `url` or `text` (+ optional `title`). `url` returns BAD_INPUT
   until Phase 3. `export const maxDuration = 20` builds under Cache Components.
+- On the committed Goa fixture, contextual mode clears at $4.66 (Coastline Stays
+  via `IL-F9EDE820`), not D-011's $4.60, which came from a hand-made test signal
+  with lower relevance; this supersedes that figure. Control still clears at
+  $0.98 (FizzUp). `tests/pipeline/demoAuction.test.ts` locks both.
 - Heuristic result on the 8 samples: tier1 8/8, suitability 8/8, intent 7/8 (the
   diabetes page reads as inspiration because "ideas" is in its title).
 

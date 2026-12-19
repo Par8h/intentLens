@@ -494,6 +494,7 @@
     "minWordsForFull": 200,
     "headingBonus": 10,
     "listBonus": 5,
+    "shortBelowWords": 100,
     "shortPenalty": 30
   },
   "heuristic": {
@@ -507,6 +508,8 @@
     "fallbackConfidence": 0.1,
     "minIntentHits": 2,
     "intentSaturationHits": 6,
+    "noIntentConfidenceAtZero": 1,
+    "noIntentConfidenceDrop": 0.5,
     "intentStageWeights": {
       "inspiration": 1,
       "research": 1,

@@ -37,9 +37,9 @@ export function assessQuality(body: string, taxonomy: TaxonomyConfig): ContextSi
     score += r.listBonus;
     signals.push("list formatting");
   }
-  if (words < r.minWordsForFull / 2) {
+  if (words < r.shortBelowWords) {
     score -= r.shortPenalty;
-    signals.push(`short: under ${Math.ceil(r.minWordsForFull / 2)} words`);
+    signals.push(`short: under ${r.shortBelowWords} words`);
   }
   return { score: round(clamp(score, 0, 100), 0), signals };
 }

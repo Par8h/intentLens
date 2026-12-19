@@ -34,7 +34,8 @@ export function detectIntent(title: string, body: string, taxonomy: TaxonomyConf
   if (totalRaw < h.minIntentHits) {
     return {
       stage: "none",
-      confidence: round(clamp(1 - totalRaw / h.minIntentHits / 2, 0, 1)),
+      // Confidence in "none" falls as near-miss cues pile up.
+      confidence: round(clamp(h.noIntentConfidenceAtZero - h.noIntentConfidenceDrop * (totalRaw / h.minIntentHits), 0, 1)),
       rationale:
         totalRaw === 0
           ? "No research, comparison or buying cues found."
@@ -48,7 +49,7 @@ export function detectIntent(title: string, body: string, taxonomy: TaxonomyConf
   const strength = Math.min(1, best.raw / h.intentSaturationHits);
   return {
     stage: best.stage,
-    confidence: round(clamp(0.5 * share + 0.5 * strength, 0, 1)),
+    confidence: round(clamp(h.shareWeight * share + (1 - h.shareWeight) * strength, 0, 1)),
     rationale: `Strongest cues are ${best.stage.replace("_", " ")}: ${quoteList(best.cues)} (${best.raw} of ${totalRaw} cue hits).`,
   };
 }

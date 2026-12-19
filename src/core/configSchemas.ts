@@ -78,6 +78,7 @@ export const TaxonomyConfigSchema = configObject({
     minWordsForFull: positiveInt,
     headingBonus: z.number().min(0),
     listBonus: z.number().min(0),
+    shortBelowWords: z.number().int().min(0),
     shortPenalty: z.number().min(0),
   }),
   heuristic: configObject({
@@ -90,6 +91,8 @@ export const TaxonomyConfigSchema = configObject({
     fallbackConfidence: unit,
     minIntentHits: z.number().int().min(1),
     intentSaturationHits: z.number().positive(),
+    noIntentConfidenceAtZero: unit,
+    noIntentConfidenceDrop: unit,
     intentStageWeights: z.record(cueStages, z.number().positive()),
     sentimentSmoothing: z.number().min(0),
     sentimentCutoffs: configObject({ positive: z.number().min(0).max(1), negative: z.number().min(-1).max(0) }),
